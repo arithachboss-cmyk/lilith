@@ -1,6 +1,7 @@
 {
-  "ranAt": "2026-11-14T17:54:31.489Z",
+  "ranAt": "2026-11-26T17:07:33.292Z",
   "kind": "lab measurement on a local preview server — not field data",
+  "browser": "Chromium 158.0.8127.36",
   "profile": {
     "cpuSlowdown": 4,
     "latencyMs": 150,
@@ -19,7 +20,8 @@
   "caveats": [
     "Fallback fonts: web fonts are blocked in the build container, so font loading cost is not represented.",
     "Product images are placeholders, so image weight is not represented. Real images will raise LCP.",
-    "The interaction figure is the slowest single event observed, an approximation of INP for one interaction."
+    "The interaction figure is the slowest single event observed after the page finished loading, an approximation of INP for one interaction.",
+    "loadEvents are hover events the browser dispatches by itself during navigation and holds until first paint. They are reported, not judged: no one interacted, and the wait they show is the one LCP measures."
   ],
   "passed": 5,
   "failed": 0,
@@ -27,42 +29,82 @@
   "pages": [
     {
       "route": "/",
-      "lcpMs": 616,
+      "lcpMs": 584,
       "cls": 0,
       "interaction": "none",
-      "slowestInteractionMs": 16,
+      "slowestInteractionMs": null,
+      "loadEvents": {
+        "names": [
+          "pointerover",
+          "pointerenter",
+          "mouseover"
+        ],
+        "slowestMs": 400
+      },
       "pass": true
     },
     {
       "route": "/products/",
-      "lcpMs": 732,
+      "lcpMs": 632,
       "cls": 0,
       "interaction": "filter tap + search input",
       "slowestInteractionMs": 32,
+      "loadEvents": {
+        "names": [
+          "pointerover",
+          "pointerenter",
+          "mouseover"
+        ],
+        "slowestMs": 448
+      },
       "pass": true
     },
     {
       "route": "/products/te200/",
-      "lcpMs": 660,
+      "lcpMs": 640,
       "cls": 0,
       "interaction": "add to basket tap",
       "slowestInteractionMs": 40,
+      "loadEvents": {
+        "names": [
+          "pointerover",
+          "pointerenter",
+          "mouseover"
+        ],
+        "slowestMs": 456
+      },
       "pass": true
     },
     {
       "route": "/products/1950g/",
-      "lcpMs": 652,
+      "lcpMs": 644,
       "cls": 0,
       "interaction": "add to basket tap",
-      "slowestInteractionMs": 40,
+      "slowestInteractionMs": 32,
+      "loadEvents": {
+        "names": [
+          "pointerover",
+          "pointerenter",
+          "mouseover"
+        ],
+        "slowestMs": 456
+      },
       "pass": true
     },
     {
       "route": "/enquiry/",
-      "lcpMs": 572,
+      "lcpMs": 600,
       "cls": 0,
       "interaction": "next step tap (shows validation errors)",
-      "slowestInteractionMs": 56,
+      "slowestInteractionMs": 32,
+      "loadEvents": {
+        "names": [
+          "pointerover",
+          "pointerenter",
+          "mouseover"
+        ],
+        "slowestMs": 416
+      },
       "pass": true
     }
   ]

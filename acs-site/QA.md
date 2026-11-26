@@ -38,7 +38,7 @@ evidence file is missing is reported NOT RUN, never assumed.
 | T17 | Product structured data validates and carries no price or availability | PASS · 8/8 + E32 | `schema.json` |
 | T18 | Screenshots of every page type at 360 and 1280 px, reviewed by eye | **HUMAN STEP** · 22 captured, seen by the author only | `screens/*.png` |
 
-**PASS 17 · FAIL 0 · NOT RUN 0 · HUMAN STEP 1.** End-to-end: 42/42 checks. Enquiry slice: 12/12 checks against a throwaway test store.
+**PASS 17 · FAIL 0 · NOT RUN 0 · HUMAN STEP 1.** End-to-end: 43/43 checks. Enquiry slice: 12/12 checks against a throwaway test store.
 `../acs-seo/tools/regression.sh`: 44 checks pass.
 
 What these results do **not** say: T4 and T7 are proven on a live-config variant rendered
@@ -50,13 +50,15 @@ project's own rules, not against Google's validator.
 ## Defects found during this pass
 
 Q-01 and Q-03 were found by looking, not by the tests that existed at the time. Q-01 and
-Q-02 now have a test that fails against the old code.
+Q-02 now have a test that fails against the old code. Q-05 is a defect in a test, not in
+the site.
 
 | # | Defect | Found by | Fix | Guard |
 |---|---|---|---|---|
 | Q-01 | Elements marked `hidden` were displayed wherever CSS set `display`. An empty basket offered "continue to enquiry"; with JavaScript off the catalogue showed a search box that did nothing. | Screenshot review of `basket-360.png` | One rule: `[hidden] { display: none !important; }` | E33, E34, E35 — 4 checks fail on the old stylesheet |
 | Q-03 | The acceptance matrix accepted an offline run (T2) made on older code and showed PASS. | Reading the M2b summary | T2 is NOT RUN when code changed since the commit the offline run used | Seen to report NOT RUN before the re-run on `74d1468` |
 | Q-04 | In the slice, a successful receipt was drawn in the error colour, and the form stayed up after a success so the same enquiry could be sent again. | Screenshot review of `slice-enquiry-success-360.png`; 11 of 11 checks passed with both present | The receipt is styled by outcome; the form is hidden once sent | S12 |
+| Q-05 | The lab performance check failed 0/5 on a newer Chromium (158): it counted hover events the browser dispatches by itself during page load as the slowest "interaction" (408–496 ms). The pages had not changed. | `npm run qa` stopped at this step on 2026-11-26 | Events are split at the moment loading ends: later ones are the interaction and are judged; earlier ones are reported as `loadEvents` and not judged. The browser version is now recorded | None beyond the report itself. **This changes a measuring instrument after it failed, so it needs a reviewer's eye more than any other item here** |
 | Q-02 | A model number ending in a unit letter (`1950g`) was read as a spec figure, "1950 g". It failed safe (a line would be omitted, not wrongly shown) and needed an exemption in `verify.ts`. | Listed as a known limit at M2a | Catalogue model tokens are excluded by exact match | 2 unit tests; the exemption is removed |
 
 Q-01 is the reason T18 matters: 35/35 automated checks passed while the defect was on
@@ -64,19 +66,26 @@ screen.
 
 ## Core Web Vitals — lab only
 
-Chromium, 360×800, CPU slowed 4×, slow-4G network shape, local preview server.
+Chromium 158.0.8127.36, 360×800, CPU slowed 4×, slow-4G network shape, local preview server.
 
-| Page | LCP | CLS | Slowest interaction |
-|---|---|---|---|
-| `/` | 640 ms | 0 | none measured |
-| `/products/` | 696 ms | 0 | 24 ms |
-| `/products/te200/` | 612 ms | 0 | 32 ms |
-| `/products/1950g/` | 640 ms | 0 | 32 ms |
-| `/enquiry/` | 572 ms | 0 | 32 ms |
+| Page | LCP | CLS | Slowest interaction | Browser's own hover events during load (not judged) |
+|---|---|---|---|---|
+| `/` | 584 ms | 0 | none measured | 400 ms |
+| `/products/` | 632 ms | 0 | 32 ms | 448 ms |
+| `/products/te200/` | 640 ms | 0 | 40 ms | 456 ms |
+| `/products/1950g/` | 644 ms | 0 | 32 ms | 456 ms |
+| `/enquiry/` | 600 ms | 0 | 32 ms | 416 ms |
 
 The six category pages and `/about/` were not measured.
 
 Targets: LCP ≤ 2500 ms, CLS ≤ 0.1, interaction ≤ 200 ms. All five pages are inside them.
+
+The last column is new (Q-05). This Chromium dispatches `pointerover`, `pointerenter` and
+`mouseover` by itself when a page starts loading and, in these runs, did not process them
+until about the first paint (on `/`: dispatched at 188 ms, processed at 567 ms). Nobody
+touched the page, and the author reads the wait as the one LCP already measures, so the
+figure is reported and not judged. **A reviewer should decide whether that reading is right**; the
+raw entries are in `cwv.json` under `loadEvents`.
 
 **This is not field data and should not be quoted as the site's speed.** There is no
 host, no real network path, no web fonts (blocked in the build container) and no product
@@ -113,6 +122,7 @@ seen for one interaction per page, an approximation of INP.
 | L0: price and stock wording modes, image manifest, old-address plan, launch readiness | `tests/unit/launch.test.ts` (19), E38 |
 | L1: the enquiry endpoint, the HTTP backend and the slice config | `tests/unit/enquiry-handler.test.ts` (33) |
 | L1: one enquiry from a real browser to a file on disk and back | `tests/e2e/slice.mjs` (S01–S12) → `slice.json` |
+| L2: nothing internal is published. The build report is written to `test-results/`, not `dist/` | E39 — seen to fail (42/43) with `build-report.json` planted in `dist/`, then pass again |
 
 ## Open items that keep M2 (and so M3) open
 

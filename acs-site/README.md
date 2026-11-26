@@ -44,7 +44,7 @@ testing a stale server from an earlier run.
 | M2h | The DS3600 page names the eight models ACS sells, on the Owner's statement | 198/198 | 41/41 | BLOCKED 0 |
 | L0 | Launch skeleton: every launch condition (PRD G1–G3) has its switch, boundary or plan, all still off. Price and stock wording modes, an image manifest, the enquiry backend contract with two gates, the plan for the 81 dead addresses, and a launch-readiness table on the status page | 231/231 | 42/42 | BLOCKED 0 |
 | L1 | Vertical slice: one enquiry travels browser → HTTP → server-side handler → store → receipt, in a preview build with a throwaway file store. The shipped build still refuses. Found and fixed by looking: a success shown in the error colour, and a form that could be sent twice | 264/264 | 42/42 + slice 12/12 | BLOCKED 0 |
-| L2 | The build report moved out of the published folder; a check proves no internal file is served. `REVIEW.md` added for the external reviewer | 264/264 | NOT YET RUN on this change; result in the next commit | BLOCKED 0 |
+| L2 | The build report moved out of the published folder; a check proves no internal file is served. `REVIEW.md` added for the external reviewer. The lab performance check failed on a newer Chromium and was changed to report the browser's own load events separately (Q-05 in `QA.md`; needs review) | 264/264 | 43/43 + slice 12/12 | BLOCKED 0 |
 | M3 (author's part) | QA harness, acceptance matrix T1–T18, offline clean-checkout run, lab Core Web Vitals; two defects found and fixed | 127/127 | 39/39 | BLOCKED 0 |
 
 `npm run verify` on the live-config variant: 13/13 at M1, 23/23 at M2a (17 URLs in its sitemap),

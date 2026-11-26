@@ -1,0 +1,200 @@
+{
+  "builtOn": "2026-11-26",
+  "slice": "enquiry",
+  "enquiryEnvironment": "preview",
+  "system": "demo",
+  "indexable": false,
+  "routes": [
+    "/",
+    "/products/",
+    "/categories/printers/",
+    "/categories/scanners/",
+    "/categories/labels/",
+    "/categories/ribbons/",
+    "/categories/rfid/",
+    "/categories/mobile/",
+    "/products/1950g/",
+    "/products/te200/",
+    "/products/zt411/",
+    "/products/tc22/",
+    "/products/m510/",
+    "/products/ds3600/",
+    "/products/rfid/",
+    "/products/labels/",
+    "/products/wax-ribbons/",
+    "/products/wax-resin-ribbons/",
+    "/products/resin-ribbons/",
+    "/products/1960g/",
+    "/products/zd421/",
+    "/products/ds2208/",
+    "/basket/",
+    "/enquiry/",
+    "/about/",
+    "/status/"
+  ],
+  "indexableRoutes": [],
+  "activeEvidenceRecords": 7,
+  "omittedFigures": [],
+  "shownFigures": [
+    {
+      "productId": "1950g",
+      "feature": "มาตรฐานการป้องกัน IP52",
+      "recordId": "EV-1950G-01",
+      "approvedBy": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "productId": "1950g",
+      "feature": "ช่วงอุณหภูมิใช้งาน 0–50 °C",
+      "recordId": "EV-1950G-02",
+      "approvedBy": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "productId": "m510",
+      "feature": "พิมพ์แบบ Thermal Transfer ความละเอียด 300 dpi",
+      "recordId": "EV-M510-01",
+      "approvedBy": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "productId": "m510",
+      "feature": "รองรับฉลากกว้างสูงสุด 1.5 นิ้ว",
+      "recordId": "EV-M510-02",
+      "approvedBy": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "productId": "1960g",
+      "feature": "มาตรฐานการป้องกัน IP52",
+      "recordId": "EV-1960G-01",
+      "approvedBy": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "productId": "zd421",
+      "feature": "ความละเอียด 203 หรือ 300 dpi ตามรุ่นย่อย",
+      "recordId": "EV-ZD421-01",
+      "approvedBy": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "productId": "ds2208",
+      "feature": "เซนเซอร์ภาพ 640 × 480 พิกเซล",
+      "recordId": "EV-DS2208-01",
+      "approvedBy": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    }
+  ],
+  "evidenceDrafts": [],
+  "figuresWithNoDraft": [],
+  "catalogueOverrides": [
+    {
+      "productId": "m510",
+      "from": "รองรับฉลากกว้างสูงสุด 1.5 นิ้ว (38.1 มม.)",
+      "to": "รองรับฉลากกว้างสูงสุด 1.5 นิ้ว",
+      "decision": "D-12",
+      "decidedBy": "ACS Owner",
+      "decidedOn": "2026-11-13",
+      "reason": "Brady's M510 page states the maximum label width as 1.5 in and gives no millimetre value. The Owner chose to show only what the manufacturer states."
+    }
+  ],
+  "productNotes": [
+    {
+      "productId": "zd421",
+      "text": "ACS จำหน่ายทั้งรุ่น 203 dpi และ 300 dpi",
+      "statedBy": "Arithach Chartariyapong, CEO, Asian Coding Systems",
+      "statedOn": "2026-11-14",
+      "basis": "The Owner stated that ACS sells the ZD421 in both resolutions, and asked for the product page to say so.",
+      "shown": true
+    },
+    {
+      "productId": "ds3600",
+      "text": "ACS จำหน่ายตระกูล DS3600 ครบ 8 รุ่น: DS3600-SR, DS3600-HP, DS3600-HD, DS3600-XR, DS3600-DP, DS3600-DPA, DS3600-DPX และ DS3600-KD มีทั้งแบบมีสาย (DS3608) และแบบไร้สาย (DS3678) ตามรุ่น",
+      "statedBy": "Arithach Chartariyapong, CEO, Asian Coding Systems",
+      "statedOn": "2026-11-14",
+      "basis": "The eight model names are the ones Zebra's Asia Pacific DS3600 Series page lists (retrieved 2026-11-14). Asked model by model, the Owner selected all eight and stated that ACS sells both corded and cordless. The note says \"ตามรุ่น\" (by model) because Zebra lists the KD under DS3678 only.",
+      "shown": true
+    }
+  ],
+  "evidenceDecisions": [
+    {
+      "at": "2026-11-13",
+      "recordId": "EV-1950G-01",
+      "action": "activated",
+      "actor": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "at": "2026-11-13",
+      "recordId": "EV-1950G-02",
+      "action": "activated",
+      "actor": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "at": "2026-11-13",
+      "recordId": "EV-1960G-01",
+      "action": "activated",
+      "actor": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "at": "2026-11-13",
+      "recordId": "EV-ZD421-01",
+      "action": "activated",
+      "actor": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "at": "2026-11-13",
+      "recordId": "EV-DS2208-01",
+      "action": "activated",
+      "actor": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "at": "2026-11-13",
+      "recordId": "EV-M510-01",
+      "action": "activated",
+      "actor": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    },
+    {
+      "at": "2026-11-13",
+      "recordId": "EV-M510-02",
+      "action": "activated",
+      "actor": "Arithach Chartariyapong, CEO, Asian Coding Systems"
+    }
+  ],
+  "redirects": {
+    "/company/": "/about/",
+    "/why-acs/": "/about/"
+  },
+  "launch": [
+    {
+      "key": "prices",
+      "label": "วิธีแสดงราคา",
+      "ready": false,
+      "detail": "รอเจ้าของตัดสินใจ: แสดงราคาจริง หรือ ขอใบเสนอราคา"
+    },
+    {
+      "key": "stock",
+      "label": "วิธีแสดงสต็อกและการส่งมอบ",
+      "ready": false,
+      "detail": "รอเจ้าของตัดสินใจ: แสดงข้อมูลจริง หรือ ให้สอบถาม ACS"
+    },
+    {
+      "key": "images",
+      "label": "รูปสินค้า",
+      "ready": false,
+      "detail": "มีรูปแล้ว 0 จาก 14 รายการ"
+    },
+    {
+      "key": "enquiry",
+      "label": "ปลายทางของคำขอราคา",
+      "ready": false,
+      "detail": "เชื่อมกับที่เก็บทดสอบเท่านั้น ยังไม่ถึงทีมขาย ACS"
+    },
+    {
+      "key": "redirects",
+      "label": "ที่อยู่เดิมของเว็บเก่า",
+      "ready": false,
+      "detail": "อนุมัติแล้ว 1 · เสนอไว้รออนุมัติ 30 · ไม่มีหน้าเทียบเท่า 50"
+    }
+  ],
+  "redirectPlan": {
+    "counts": {
+      "approved": 1,
+      "proposed": 30,
+      "no_equivalent": 50
+    }
+  }
+}

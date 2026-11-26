@@ -25,6 +25,7 @@ already be installed on the machine; the project does not install them.
 | Every screenshot, at full size | `test-results/screens/` | Two defects reached the screen while every automated check passed (Q-01, Q-04 in `QA.md`). |
 | The company copy | `/about/`, against `../acs-seo/packages/about-acs/draft-v3-evidenced.md` | A test compares the text; read it for sense. |
 | The plan for the old addresses | `src/data/redirect-plan.json` | 30 proposed targets and 50 addresses left as 404 were chosen without traffic or backlink data. |
+| The change to the performance check (Q-05 in `QA.md`) | `tests/e2e/cwv.mjs` | The check failed on a newer Chromium and the author changed what it counts. Decide whether hover events the browser dispatches during load should be judged. |
 | The two notes from ACS | `src/data/product-notes.json` | They rest on the Owner's statement alone. Check the wording claims no stock and no price. |
 
 ## 3. Try to break it

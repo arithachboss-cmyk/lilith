@@ -32,7 +32,7 @@ const observe = () => {
     for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cwv.cls += entry.value;
   }).observe({ type: 'layout-shift', buffered: true });
   new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) window.__cwv.events.push({ name: entry.name, duration: entry.duration });
+    for (const entry of list.getEntries()) window.__cwv.events.push({ name: entry.name, start: entry.startTime, duration: entry.duration });
   }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
 };
 
@@ -40,9 +40,11 @@ const rows = [];
 let server;
 let browser;
 let error = '';
+let browserVersion = '';
 try {
   server = await startServer(root);
   browser = await chromium.launch();
+  browserVersion = browser.version();
   for (const route of PAGES) {
     const ctx = await browser.newContext({ viewport: PROFILE.viewport, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
@@ -58,6 +60,12 @@ try {
     await page.addInitScript(observe);
     await page.goto(server.base + route, { waitUntil: 'load' });
     await page.waitForTimeout(500);
+    // Everything before this moment happened while the page was loading, with nobody
+    // touching it. Chromium dispatches hover events of its own at navigation (the idle
+    // cursor sits over the page) and holds them until the first paint, so their
+    // "duration" is the wait for that paint, which LCP already measures. They are
+    // reported below as loadEvents and are not counted as an interaction.
+    const interactionStart = await page.evaluate(() => performance.now());
 
     // One representative interaction per page, so INP has something to measure.
     let interaction = 'none';
@@ -75,7 +83,9 @@ try {
     await page.waitForTimeout(700);
 
     const m = await page.evaluate(() => window.__cwv);
-    const inp = m.events.length ? Math.max(...m.events.map((e) => e.duration)) : null;
+    const during = m.events.filter((e) => e.start >= interactionStart);
+    const before = m.events.filter((e) => e.start < interactionStart);
+    const inp = during.length ? Math.max(...during.map((e) => e.duration)) : null;
     rows.push({
       route,
       lcpMs: Math.round(m.lcp),
@@ -83,6 +93,10 @@ try {
       interaction,
       // No event above the 16 ms reporting threshold means the interaction was faster than that.
       slowestInteractionMs: inp === null ? (interaction === 'none' ? null : '<16') : Math.round(inp),
+      // Not part of the verdict; kept so the figure is never hidden.
+      loadEvents: before.length
+        ? { names: [...new Set(before.map((e) => e.name))], slowestMs: Math.round(Math.max(...before.map((e) => e.duration))) }
+        : null,
       pass: m.lcp > 0 && m.lcp <= TARGET.lcpMs && m.cls <= TARGET.cls && (inp === null || inp <= TARGET.inpMs),
     });
     await ctx.close();
@@ -102,12 +116,14 @@ const failed = rows.filter((r) => !r.pass).length + (error ? 1 : 0);
 writeFileSync(join(out, 'cwv.json'), JSON.stringify({
   ranAt: new Date().toISOString(),
   kind: 'lab measurement on a local preview server — not field data',
+  browser: `Chromium ${browserVersion}`,
   profile: PROFILE,
   target: TARGET,
   caveats: [
     'Fallback fonts: web fonts are blocked in the build container, so font loading cost is not represented.',
     'Product images are placeholders, so image weight is not represented. Real images will raise LCP.',
-    'The interaction figure is the slowest single event observed, an approximation of INP for one interaction.',
+    'The interaction figure is the slowest single event observed after the page finished loading, an approximation of INP for one interaction.',
+    'loadEvents are hover events the browser dispatches by itself during navigation and holds until first paint. They are reported, not judged: no one interacted, and the wait they show is the one LCP measures.',
   ],
   passed: rows.filter((r) => r.pass).length,
   failed,

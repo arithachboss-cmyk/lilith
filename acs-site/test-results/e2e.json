@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-11-14T17:54:20.251Z",
-  "base": "http://127.0.0.1:37057",
+  "ranAt": "2026-11-26T17:05:59.942Z",
+  "base": "http://127.0.0.1:43507",
   "routes": 26,
-  "passed": 42,
+  "passed": 43,
   "failed": 0,
   "checks": [
     {
@@ -46,6 +46,12 @@
       "name": "the old-address plan holds on the server (81 rows: only approved ones redirect) and the status page shows the launch conditions as the build reports them",
       "pass": true,
       "detail": "[{\"key\":\"prices\",\"ready\":false,\"detail\":\"รอเจ้าของตัดสินใจ: แสดงราคาจริง หรือ ขอใบเสนอราคา\"},{\"key\":\"stock\",\"ready\":false,\"detail\":\"รอเจ้าของตัดสินใจ: แสดงข้อมูลจริง หรือ ให้สอบถาม ACS\"},{\"key\":\"images\",\"ready\":false,\"detail\":\"มีรูปแล้ว 0 จาก 14 รายการ\"},{\"key\":\"enquiry\",\"ready\":false,\"detail\":\"ยังไม่มีระบบรับคำขอ รอเจ้าของกำหนดปลายทาง\"},{\"key\":\"redirects\",\"ready\":false,\"detail\":\"อนุมัติแล้ว 1 · เสนอไว้รออนุมัติ 30 · ไม่มีหน้าเทียบเท่า 50\"}]"
+    },
+    {
+      "id": "E39",
+      "name": "no internal file is in the published folder or answers on the server",
+      "pass": true,
+      "detail": ""
     },
     {
       "id": "E37",
