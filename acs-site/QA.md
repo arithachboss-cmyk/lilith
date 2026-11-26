@@ -1,6 +1,6 @@
 # QA report — ACS website rebuild (M3, author's part)
 
-**Commit tested:** `b1fd395` (enquiry vertical slice L1; earlier runs were on `1c6841c`, `74d1468`, `f335044`, `45a10e3`, `9c4a07b`, `ab622dc`, `beb6d36`, `611d068` and `124476f`) · **Date:** 2026-11-13 · **System status:** demo
+**Commit tested:** `1bcf84a` (L2: nothing internal published; earlier runs were on `1c6841c`, `74d1468`, `f335044`, `45a10e3`, `9c4a07b`, `ab622dc`, `beb6d36`, `611d068`, `124476f` and `b1fd395`) · **Date:** 2026-11-26 · **System status:** demo
 
 **M3 gate: CLOSED.** The automated tests are green, but M3 closes only when all three of
 these have happened, and none has:
@@ -20,7 +20,7 @@ evidence file is missing is reported NOT RUN, never assumed.
 | # | What it proves | Result | Evidence in `test-results/` |
 |---|---|---|---|
 | T1 | Every rule and parser behaves, including on Thai input | PASS · 264/264 unit tests | `unit.json` |
-| T2 | A clean checkout builds and tests with no network access | PASS · 10/10 steps on `b1fd395`, network blocked (the slice is one of the steps) | `offline.json` |
+| T2 | A clean checkout builds and tests with no network access | PASS · 10/10 steps on `1bcf84a`, network blocked (the slice is one of the steps) | `offline.json` |
 | T3 | 14 product routes return 200 with distinct headings | PASS · E01, E02, E31 | `e2e.json` |
 | T4 | Self-referencing canonical on every indexable page; no page answers at two addresses | PASS · 7/7 + E28, E29, E36 | `canonical.json`, `links.json` |
 | T5 | Product text is present with JavaScript disabled | PASS · E07, E08, E33, E37 | `norender.json` |
@@ -140,7 +140,8 @@ checks that the snapshot is untouched and that an override can only say less.
 
 ## For the reviewer
 
-Review commit `b1fd395` (code) — the commit after it adds only this report and evidence.
+Review commit `1bcf84a` (code) — the commit after it adds only this report and evidence.
+`REVIEW.md` lists what to run, what to check by hand and what to try to break.
 
 ```sh
 cd acs-site && npm ci
