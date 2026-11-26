@@ -89,7 +89,10 @@ const report = {
   // Counts only: the rows are old addresses, kept in src/data/redirect-plan.json and not shipped.
   redirectPlan: { counts: planCounts(redirectPlan) },
 };
-writeFileSync(join(dist, 'build-report.json'), JSON.stringify(report, null, 2) + '\n');
+// The report is about the build, not part of the site: it names evidence, approvers
+// and plans. It is written beside the test evidence and never into the published folder.
+mkdirSync(join(root, 'test-results'), { recursive: true });
+writeFileSync(join(root, 'test-results', slice ? 'build-report.slice.json' : 'build-report.json'), JSON.stringify(report, null, 2) + '\n');
 
 console.log(
   `built ${site.pages.length} pages · system=${statusConfig.system} · indexable=${report.indexableRoutes.length} · figures shown=${site.shownFigures.length} · held back=${site.omittedFigures.length}`,

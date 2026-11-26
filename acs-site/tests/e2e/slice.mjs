@@ -42,7 +42,7 @@ let server;
 let browser;
 let error = '';
 try {
-  const report = JSON.parse(readFileSync(join(root, 'dist-slice', 'build-report.json'), 'utf8'));
+  const report = JSON.parse(readFileSync(join(out, 'build-report.slice.json'), 'utf8'));
   server = await startServer(root, ['--root', 'dist-slice', '--api', data]);
   const BASE = server.base;
   browser = await chromium.launch();

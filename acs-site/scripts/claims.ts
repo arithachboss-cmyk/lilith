@@ -48,7 +48,7 @@ const aboutClaims = aboutRows.map((cr) => {
 });
 const unevidenced = aboutClaims.filter((c) => c.verdict !== 'CLEARED');
 
-const report = JSON.parse(readFileSync(join(root, 'dist', 'build-report.json'), 'utf8')) as {
+const report = JSON.parse(readFileSync(join(out, 'build-report.json'), 'utf8')) as {
   omittedFigures: unknown[]; activeEvidenceRecords: number; shownFigures?: Array<{ recordId: string; approvedBy: string }>;
 };
 const pass = !error && files.length > 0 && blocked.length === 0 && unevidenced.length === 0;

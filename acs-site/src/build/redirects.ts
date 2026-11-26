@@ -6,7 +6,7 @@ import plan from '../data/redirect-plan.json';
  *
  * Keys and values are canonical page addresses: a leading and trailing slash.
  * The host that serves the site has to apply the same list; the build writes
- * it to dist/build-report.json for that purpose.
+ * it to test-results/build-report.json for that purpose.
  */
 export type PlanStatus = 'approved' | 'proposed' | 'no_equivalent';
 

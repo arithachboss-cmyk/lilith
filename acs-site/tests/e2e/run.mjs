@@ -2,7 +2,7 @@
 // applies the one-address rule the production host must also apply.
 // Plain Node on purpose: Playwright is pre-installed globally in the build
 // container and must not be re-installed per project.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ const screens = join(out, 'screens');
 mkdirSync(screens, { recursive: true });
 
 let BASE = '';
-const report = JSON.parse(readFileSync(join(root, 'dist', 'build-report.json'), 'utf8'));
+const report = JSON.parse(readFileSync(join(out, 'build-report.json'), 'utf8'));
 const ROUTES = report.routes;
 const PRODUCT_ROUTES = ROUTES.filter((r) => /^\/products\/[^/]+\/$/.test(r));
 const WIDTHS = [360, 1280];
@@ -105,6 +105,15 @@ try {
     const launchRows = await page.locator('[data-launch]').evaluateAll((els) => els.map((el) => ({ key: el.dataset.launch, ready: el.dataset.ready === 'true', detail: el.querySelector('td:last-child')?.textContent ?? '' })));
     const launchExpected = (report.launch ?? []).map((row) => ({ key: row.key, ready: row.ready, detail: row.detail }));
     check('E38', `the old-address plan holds on the server (${plan.length} rows: only approved ones redirect) and the status page shows the launch conditions as the build reports them`, plan.length === 81 && counted === 81 && planWrong.length === 0 && launchExpected.length === 5 && JSON.stringify(launchRows) === JSON.stringify(launchExpected), planWrong.join(' | ') || JSON.stringify(launchRows));
+
+    // Nothing about the build itself may be served: the report names evidence, approvers and plans.
+    const internal = [];
+    for (const path of ['/build-report.json', '/build-report.slice.json', '/redirect-plan.json', '/evidence-approvals.json', '/product-notes.json', '/package.json', '/.gitignore', '/test-results/build-report.json']) {
+      const r = await fetch(BASE + path, { redirect: 'manual' });
+      if (r.status !== 404) internal.push(`${path} → ${r.status}`);
+    }
+    const served = readdirSync(join(root, 'dist'), { recursive: true }).map(String).filter((f) => /\.(json|map|ts|md)$/.test(f));
+    check('E39', 'no internal file is in the published folder or answers on the server', internal.length === 0 && served.length === 0, [...internal, ...served].join(' | '));
 
     // The six category pages list their own products, with JavaScript off.
     const noJs = await browser.newContext({ javaScriptEnabled: false });

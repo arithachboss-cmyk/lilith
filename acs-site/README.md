@@ -10,7 +10,7 @@ PRD: https://claude.ai/artifact/YXVU5Vr7byRo78XAD1rino
 
 ```sh
 npm install
-npm run build      # renders dist/ and writes dist/build-report.json
+npm run build      # renders dist/ and writes test-results/build-report.json (never into dist/)
 npm test           # unit tests (Vitest) → test-results/unit.json
 npm run verify     # canonical, sitemap and structured-data rules on a live-config variant → test-results/
 npm run stamp      # re-stamp page versions after changing page content; commit the result
@@ -44,6 +44,7 @@ testing a stale server from an earlier run.
 | M2h | The DS3600 page names the eight models ACS sells, on the Owner's statement | 198/198 | 41/41 | BLOCKED 0 |
 | L0 | Launch skeleton: every launch condition (PRD G1–G3) has its switch, boundary or plan, all still off. Price and stock wording modes, an image manifest, the enquiry backend contract with two gates, the plan for the 81 dead addresses, and a launch-readiness table on the status page | 231/231 | 42/42 | BLOCKED 0 |
 | L1 | Vertical slice: one enquiry travels browser → HTTP → server-side handler → store → receipt, in a preview build with a throwaway file store. The shipped build still refuses. Found and fixed by looking: a success shown in the error colour, and a form that could be sent twice | 264/264 | 42/42 + slice 12/12 | BLOCKED 0 |
+| L2 | The build report moved out of the published folder; a check proves no internal file is served. `REVIEW.md` added for the external reviewer | 264/264 | NOT YET RUN on this change; result in the next commit | BLOCKED 0 |
 | M3 (author's part) | QA harness, acceptance matrix T1–T18, offline clean-checkout run, lab Core Web Vitals; two defects found and fixed | 127/127 | 39/39 | BLOCKED 0 |
 
 `npm run verify` on the live-config variant: 13/13 at M1, 23/23 at M2a (17 URLs in its sitemap),
@@ -67,6 +68,7 @@ needs dated stock data; product pages need images. See "Still missing".
 | Consent is stored as given, with the version of the wording shown | `toStoredEnquiry`, `consentWordingVersion` |
 | Only an approved row of the old-address plan redirects | `src/build/redirects.ts`, `src/data/redirect-plan.json` |
 | A launch condition reads "ready" only when the thing exists | `src/build/launch.ts` |
+| Nothing about the build is published: no report, plan, approval list or source map in `dist/` | `scripts/build.ts`, checked by E39 |
 | A spec figure renders only under an active evidence record | `src/rules/evidence.ts`, `src/rules/figures.ts` |
 | Evidence goes draft → active only if the source quotes every figure, a source is named, and approver ≠ author; decisions are append-only | `src/rules/evidence.ts` |
 | Nothing personal in URLs, storage, cookies or logs | `src/client/main.ts` (state in memory), checked by E21–E23 |
@@ -162,7 +164,7 @@ process.
    `src/data/evidence-approvals.json` — `{"recordId": "EV-1950G-01", "approvedBy": "<name and role>", "approvedOn": "<date>"}`.
 3. The build runs the gate. If the quote covers every figure and the approver is not the
    author, the figure appears on the product page. If not, it stays hidden and
-   `dist/build-report.json` records the refusal.
+   `test-results/build-report.json` records the refusal.
 
 Seven records exist, one for every figure line in the catalogue. On 2026-11-13 the Owner
 (Arithach Chartariyapong, CEO) approved all seven, so all seven are active and shown:
@@ -218,12 +220,10 @@ needs every alternative. A range needs both ends as a range. "300 dpi" is not co
 - **The redirect plan was made without traffic or backlink data.** None was available. The
   30 proposed targets are the author's judgement of the nearest page; 50 addresses are
   left as 404 because no page of the new site covers their subject.
-- **`dist/build-report.json` is an internal file inside the published folder.** It should
-  be excluded when the site is deployed.
 - **Demo mode.** The enquiry form validates and then refuses to submit; nothing is stored
   or sent anywhere. The basket keeps product ids in `sessionStorage` and nothing else.
 - **Seven figures are shown, on the Owner's approval.** Remove a line from
-  `evidence-approvals.json` and that figure is hidden again on the next build. `dist/build-report.json` lists each.
+  `evidence-approvals.json` and that figure is hidden again on the next build. `test-results/build-report.json` lists each.
 - **One person approved all seven records, and no one has checked the quotes against the
   pages independently.** The gate checks that the approver is not the author; it cannot
   check that the author transcribed the source correctly.
@@ -235,12 +235,12 @@ needs every alternative. A range needs both ends as a range. "300 dpi" is not co
   manufacturer's own product page as served on 2026-11-13. It carries no revision number.
   The approver also confirms that the model ACS sells is the one the page describes.
 - **Redirects are a hosting requirement.** `/why-acs` and `/company` redirect on the
-  preview server. The eventual host has to apply the list in `dist/build-report.json`.
+  preview server. The eventual host has to apply the list in `test-results/build-report.json`.
 - **Three categories hold one entry each** (labels, RFID, mobile). The category page and
   its single entry sit close together; the category owns the head term, the entry its own
   name. Worth watching once real search data exists.
 - **The audit log is rebuilt on every build** from `evidence-approvals.json`, and written
-  to `dist/build-report.json`. Git history of that file is the durable record.
+  to `test-results/build-report.json`. Git history of that file is the durable record.
 - **No product images.** The live assets were not available to this build; pages show a
   labelled placeholder.
 

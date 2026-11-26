@@ -1,18 +1,18 @@
 {
-  "ranAt": "2026-11-14T17:47:01.177Z",
+  "ranAt": "2026-11-26T16:58:41.038Z",
   "scanner": "acs-seo/tools/claim-scan.mjs over dist/",
-  "filesScanned": 29,
+  "filesScanned": 28,
   "pass": true,
   "error": "",
   "byClass": {
     "BLOCKED": 0,
-    "EVIDENCE_REQUIRED": 92,
+    "EVIDENCE_REQUIRED": 89,
     "OWNER_REQUIRED": 2
   },
   "tally": {
     "CR-10 OWNER_REQUIRED company-tenure": 2,
     "CR-06 EVIDENCE_REQUIRED partner-claim": 2,
-    "CR-06 EVIDENCE_REQUIRED vendor-name": 90
+    "CR-06 EVIDENCE_REQUIRED vendor-name": 87
   },
   "blocked": [],
   "aboutPageClaims": [
