@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-30T14:43:05.056Z",
+  "ranAt": "2026-11-30T15:07:31.683Z",
   "scanner": "acs-seo/tools/claim-scan.mjs over dist/",
   "filesScanned": 28,
   "pass": true,

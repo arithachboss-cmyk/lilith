@@ -6,6 +6,10 @@ check something, say so rather than leaving it out.
 
 **Review the commit named at the top of `QA.md`**, and state the SHA you reviewed.
 
+A first review was made of `9a00523` and did not accept it. Its report and the builder's
+answer are in `reviews/`. The answer has not been reviewed: check each fix it claims
+before looking for anything new, and say which of them you could not confirm.
+
 ## 1. Run it
 
 ```sh
@@ -39,6 +43,9 @@ already be installed on the machine; the project does not install them.
 - Add a figure to a note or an override and see whether the build stops you.
 - Remove the `[hidden]` rule from `src/styles/site.css` and confirm E33–E35 fail.
 - Look in `dist/` for anything that should not be published.
+- Import `products` from `src/data/catalog.ts` in `src/client/main.ts` and confirm the
+  build refuses the bundle. Then look inside `dist/assets/app.js` yourself: the check
+  knows only the internal text it was told about.
 - Loosen or break the content security policy in `src/build/host.ts` and confirm the
   unit test on `vercel.json`, E40 or E41 stops you.
 

@@ -3,20 +3,23 @@
  * in the server response and never depends on JavaScript.
  */
 import { build as esbuild } from 'esbuild';
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderSite } from '../src/build/site';
 import { vercelConfigText } from '../src/build/host';
+import { bundleProblems } from '../src/build/client-bundle';
+import { toClientCatalog } from '../src/data/client-catalog';
 import { isIndexable, statusConfig } from '../src/config/status';
-import { evidenceGaps, evidenceLog, evidenceProblems, evidenceRecords } from '../src/data/evidence';
+import { evidenceApprovals, evidenceDrafts, evidenceGaps, evidenceLog, evidenceProblems, evidenceRecords } from '../src/data/evidence';
 import { draftBlockers } from '../src/rules/evidence';
-import { featureOverrides, productImages, productNotes, products } from '../src/data/catalog';
+import { featureOverrides, productImages, productNotes, products, sourceProducts } from '../src/data/catalog';
 import { launchReadiness } from '../src/build/launch';
 import { planCounts, planProblems, redirectPlan } from '../src/build/redirects';
 import { imageProblems } from '../src/rules/images';
 import { noteAllowed, noteProblems } from '../src/rules/notes';
 import { overrideProblems } from '../src/rules/overrides';
+import { scopeProblems } from '../src/rules/scope';
 import versions from '../src/data/page-versions.json';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,18 +53,42 @@ for (const image of productImages) {
   mkdirSync(join(dist, 'assets/products'), { recursive: true });
   cpSync(join(imageDir, image.file), join(dist, 'assets/products', image.file));
 }
+// A catalogue line may not speak of price, stock, delivery, warranty or rank.
+const scopeIssues = scopeProblems(products.flatMap((p) => p.features.map((text) => ({ where: p.id, text }))));
+if (scopeIssues.length) throw new Error(`a catalogue line is out of scope: ${scopeIssues.join('; ')}`);
 const planIssues = planProblems(redirectPlan, site.pages.map((p) => p.route));
 if (planIssues.length) throw new Error(`redirect plan is wrong: ${planIssues.join('; ')}`);
-await esbuild({
+const bundled = await esbuild({
   entryPoints: [join(root, 'src/client/main.ts')],
+  absWorkingDir: root,
   bundle: true,
   format: 'esm',
   target: 'es2022',
   minify: true,
-  define: { __ACS_SLICE__: JSON.stringify(slice) },
+  metafile: true,
+  // Thai text stays readable in the file, so the check below can see it.
+  charset: 'utf8',
+  // The browser gets eight fields per product as a constant. It imports no data file.
+  define: { __ACS_SLICE__: JSON.stringify(slice), __ACS_CATALOG__: JSON.stringify(toClientCatalog(products)) },
   outfile: join(dist, 'assets/app.js'),
   logLevel: 'warning',
 });
+// app.js is published, and no page check reads it. Refuse a bundle that carries a
+// module it should not, an internal field name, or any text that is not for publication.
+const bundleIssues = bundleProblems({
+  modules: Object.keys(bundled.metafile.inputs),
+  text: readFileSync(join(dist, 'assets/app.js'), 'utf8'),
+  intended: toClientCatalog(products).flatMap((p) => Object.values(p)).join('\n'),
+  forbidden: [
+    ...sourceProducts.flatMap((p) => [...p.features, p.acsUrl ?? '', p.url, p.referenceLabel]),
+    ...products.flatMap((p) => p.features),
+    ...productNotes.flatMap((n) => [n.text, n.statedBy, n.basis]),
+    ...featureOverrides.flatMap((o) => [o.from, o.to, o.reason, o.decidedBy]),
+    ...evidenceApprovals.flatMap((a) => [a.approvedBy, a.statement ?? '']),
+    ...evidenceDrafts.flatMap((d) => [d.quote, d.sourceUrl]),
+  ],
+});
+if (bundleIssues.length) throw new Error(`the browser bundle is not fit to publish: ${bundleIssues.join('; ')}`);
 
 // The build says exactly which figures it held back, and which pages it opened to crawlers.
 const report = {

@@ -142,6 +142,20 @@ ${products.map(productCard).join('\n')}
   );
 }
 
+/**
+ * The catalogue's second description line. For most entries it is English and
+ * says something the Thai line does not. For the three ribbon entries the
+ * snapshot repeats the Thai sentence there, and the page printed it twice with
+ * the second copy marked as English (review finding F5). A repeat is not
+ * printed, and only text with no Thai in it is marked as English.
+ */
+export function englishLine(p: Product): string {
+  const second = p.description.trim();
+  if (!second || second === p.thaiDescription.trim()) return '';
+  const lang = /[\u0E00-\u0E7F]/.test(second) ? '' : ' lang="en"';
+  return `      <p class="muted"${lang}>${esc(second)}</p>\n`;
+}
+
 export function productPage(
   p: Product,
   records: readonly EvidenceRecord[],
@@ -179,8 +193,7 @@ export function productPage(
       <p class="kind">${esc(KIND_LABEL[p.kind])}</p>
       ${p.kind === 'family' ? `<p class="family-note" data-family-note>หน้านี้เป็นข้อมูลระดับตระกูล (${esc(p.name)}) ไม่ใช่รุ่นใดรุ่นหนึ่ง ${acsNotes ? 'สเปกของแต่ละรุ่นต้องยืนยันกับ ACS' : 'รุ่นย่อยที่ ACS จำหน่ายและสเปกของแต่ละรุ่นต้องยืนยันกับ ACS'}</p>` : ''}
       <p class="lead">${esc(p.thaiDescription)}</p>
-      <p class="muted" lang="en">${esc(p.description)}</p>
-      <h2>รายละเอียด</h2>
+${englishLine(p)}      <h2>รายละเอียด</h2>
       ${features}${acsNotes ? `\n      ${acsNotes}` : ''}
       ${held}
       <dl class="pending-list">

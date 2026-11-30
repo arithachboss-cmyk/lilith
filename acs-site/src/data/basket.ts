@@ -1,4 +1,4 @@
-import { products } from './catalog';
+import { PRODUCT_IDS } from './catalog-ids';
 
 /**
  * The request basket holds product ids only — never a name, phone, email or
@@ -7,7 +7,7 @@ import { products } from './catalog';
  */
 export const BASKET_KEY = 'acs:basket:v1';
 
-const validIds = new Set(products.map((p) => p.id));
+const validIds = new Set<string>(PRODUCT_IDS);
 
 export function parseBasket(raw: string | null): string[] {
   if (!raw) return [];

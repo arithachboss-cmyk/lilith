@@ -116,7 +116,7 @@ add('T15', 'A figure is shown only under an active evidence record; any other is
     fromE2e(['E09']),
     unitTests(/what a product page may show/),
   ));
-add('T16', 'An evidence record cannot go active when its approver is its author', 'unit.json', unitTests(/evidence activation gate/));
+add('T16', 'An evidence record cannot go active when its approver is named as its author (the gate compares names; it cannot establish who approved)', 'unit.json', unitTests(/evidence activation gate/));
 add('T17', 'Product structured data validates and carries no price or availability', 'schema.json', combine(fromChecks(schema, 'schema.json'), fromE2e(['E32'])));
 
 const screenDir = join(out, 'screens');
@@ -151,7 +151,7 @@ const gate = {
   externalReview: false,
   ownerUat: false,
   open: false,
-  why: 'M3 closes only when M2 is complete, someone other than the author has reviewed the exact commit, and the Owner has done UAT. None of the three has happened.',
+  why: 'M3 closes only when M2 is complete, someone other than the author has reviewed the exact commit and accepted it, and the Owner has done UAT. None of the three has happened: the one review made so far was of an earlier commit and did not accept it (reviews/).',
 };
 
 writeFileSync(join(out, 'summary.json'), JSON.stringify({
@@ -161,6 +161,32 @@ writeFileSync(join(out, 'summary.json'), JSON.stringify({
   tests: rows,
   beyondThePrdTests: extra,
 }, null, 2) + '\n');
+
+// The matrix in QA.md is written from the same rows, between two markers. A number typed
+// into that file by hand has disagreed with the evidence before (review finding F8).
+const qaPath = join(out, '..', 'QA.md');
+if (existsSync(qaPath)) {
+  const START = '<!-- matrix:start (written by scripts/qa-summary.ts; do not edit by hand) -->';
+  const END = '<!-- matrix:end -->';
+  const qa = readFileSync(qaPath, 'utf8');
+  if (qa.includes(START) && qa.includes(END)) {
+    const cell = (text: string) => text.replace(/\|/g, '\\|');
+    const table = [
+      '| # | What it proves | Result | Evidence in `test-results/` |',
+      '|---|---|---|---|',
+      ...rows.map((r) => `| ${r.id} | ${cell(r.proves)} | ${r.status === 'PASS' ? 'PASS' : `**${r.status}**`} · ${cell(r.detail)} | \`${r.evidence}\` |`),
+      '',
+      `**PASS ${count('PASS')} · FAIL ${count('FAIL')} · NOT RUN ${count('NOT RUN')} · HUMAN STEP ${count('HUMAN STEP')}.**`,
+      '',
+      '| Beyond the PRD matrix | Result |',
+      '|---|---|',
+      `| Enquiry slice | ${extra.enquirySlice.status} · ${cell(extra.enquirySlice.detail)} |`,
+      `| Lab performance | ${extra.coreWebVitals.status} · ${cell(extra.coreWebVitals.detail)} |`,
+      `| Host check | ${extra.hostCheck.status} · ${cell(extra.hostCheck.detail.replace(/http:\/\/127\.0\.0\.1:\d+/, 'the preview server'))} |`,
+    ].join('\n');
+    writeFileSync(qaPath, `${qa.slice(0, qa.indexOf(START) + START.length)}\n${table}\n${qa.slice(qa.indexOf(END))}`);
+  }
+}
 
 for (const r of rows) console.log(`${r.status.padEnd(10)} ${r.id.padEnd(4)} ${r.proves}\n           ${r.detail}`);
 console.log(`\nCore Web Vitals: ${extra.coreWebVitals.status} — ${extra.coreWebVitals.detail}`);

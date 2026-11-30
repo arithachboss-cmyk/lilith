@@ -121,6 +121,39 @@ try {
   const shipped = existsSync(join(root, 'dist', 'assets', 'app.js')) ? readFileSync(join(root, 'dist', 'assets', 'app.js'), 'utf8') : null;
   const shippedPage = existsSync(join(root, 'dist', 'enquiry', 'index.html')) ? readFileSync(join(root, 'dist', 'enquiry', 'index.html'), 'utf8') : '';
   check('S11', 'the shipped build in dist/ names no endpoint and carries no test notice', shipped !== null && !shipped.includes('/api/enquiries') && !shippedPage.includes('data-enquiry-environment'), shipped === null ? 'dist/ not built' : '');
+
+  // The answer is lost on its way back: the server stores the enquiry, the browser never
+  // hears (review finding F3). The form must not say it never arrived, and pressing send
+  // again must not store it a second time.
+  const before = rows().length;
+  let lost = 0;
+  await page.route('**/api/enquiries', async (route) => {
+    if (lost === 0) {
+      lost += 1;
+      await route.fetch();
+      await route.abort();
+    } else {
+      await route.continue();
+    }
+  });
+  await page.goto(`${BASE}/enquiry/`);
+  await fill(page);
+  await page.click('#send-enquiry');
+  await page.waitForSelector('#enquiry-result[data-outcome="failed"]');
+  const lostText = await page.locator('#enquiry-result').textContent();
+  const afterLost = rows().length;
+  await page.click('#send-enquiry');
+  await page.waitForSelector('#enquiry-result[data-outcome="success"]');
+  const afterRetry = rows().length;
+  await page.unroute('**/api/enquiries');
+  check('S13', 'when the answer is lost the form does not say the enquiry never arrived, and sending again stores it once', lost === 1 && afterLost === before + 1 && afterRetry === before + 1 && !lostText.includes('ยังไม่ถึง ACS'), `rows ${before} → ${afterLost} → ${afterRetry}: ${lostText.slice(0, 50)}`);
+
+  // Over the size limit, over real HTTP, padded two ways (review finding F7).
+  const valid = JSON.stringify({ name: PII.name, phone: PII.phone, company: PII.company, email: PII.email, industry: 'retail', businessScale: 'single_site', country: 'TH', interests: ['scanners'], message: '', items: [], serviceConsent: true, marketingConsent: false });
+  const post = async (body, key) => (await fetch(`${BASE}/api/enquiries`, { method: 'POST', headers: { origin: BASE, 'content-type': 'application/json', 'idempotency-key': key }, body })).status;
+  const sizes = [await post('x'.repeat(40 * 1024), 'b'.repeat(32)), await post(valid + ' '.repeat(100 * 1024), 'c'.repeat(32)), await post(valid + ' '.repeat(1024 * 1024), 'd'.repeat(32))];
+  const inside = await post(valid, 'e'.repeat(32));
+  check('S14', 'a body over 32 KB is answered 413 over HTTP however it is padded, and is not stored; the same body unpadded is accepted', sizes.every((status) => status === 413) && inside === 201 && rows().length === afterRetry + 1, `${sizes.join(' ')} · unpadded ${inside} · rows ${rows().length}`);
 } catch (e) {
   error = e?.stack ?? String(e);
   console.log(`FAIL  ${error}`);

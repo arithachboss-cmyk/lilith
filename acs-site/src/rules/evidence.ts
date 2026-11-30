@@ -59,7 +59,24 @@ export class AuditLog {
   }
 }
 
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+/**
+ * Whether two names are the same party. Case, spacing and punctuation do not
+ * count, and a name whose words are all found in the other is the same party
+ * ("Claude" and "Claude (drafting assistant)").
+ *
+ * This compares what was written down. It cannot establish who actually gave
+ * an approval; that rests on the record in evidence-approvals.json being true
+ * (review finding F9).
+ */
+export function sameParty(a: string, b: string): boolean {
+  const words = (name: string) => new Set(
+    name.normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w && !['the', 'mr', 'mrs', 'ms', 'khun', 'คุณ'].includes(w)),
+  );
+  const [x, y] = [words(a), words(b)];
+  if (x.size === 0 || y.size === 0) return false;
+  const within = (small: Set<string>, big: Set<string>) => [...small].every((w) => big.has(w));
+  return within(x, y) || within(y, x);
+}
 
 /** The record's test cases: one per figure the page would show. */
 export function runChecks(record: EvidenceRecord, approver: string): CheckResult[] {
@@ -91,7 +108,7 @@ export function runChecks(record: EvidenceRecord, approver: string): CheckResult
   });
   checks.push({
     name: 'approver-is-not-author',
-    pass: approver.trim().length > 0 && record.author.trim().length > 0 && !same(approver, record.author),
+    pass: approver.trim().length > 0 && record.author.trim().length > 0 && !sameParty(approver, record.author),
     detail: 'the approver must be a named person other than the author',
   });
   checks.push({
@@ -165,7 +182,9 @@ export function applyApprovals(
 
 /** What still stands between a draft and activation, apart from someone approving it. */
 export function draftBlockers(record: EvidenceRecord): CheckResult[] {
-  return runChecks(record, `not ${record.author}`).filter((c) => !c.pass);
+  // Checked as if a second person, not yet named, were approving: what is left is what
+  // blocks the draft whoever approves it.
+  return runChecks(record, 'a second person').filter((c) => !c.pass);
 }
 
 /** May this feature line be rendered with its figures? */
@@ -181,7 +200,7 @@ export function figureAllowed(
       r.subject.productId === productId &&
       r.subject.feature === feature &&
       Boolean(r.approvedBy) &&
-      !same(r.approvedBy ?? '', r.author) &&
+      !sameParty(r.approvedBy ?? '', r.author) &&
       (!r.expiresOn || r.expiresOn >= asOf),
   );
 }

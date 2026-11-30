@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { EnquiryReceipt, StoredEnquiry } from '../data/enquiry-backend';
-import type { EnquiryStore } from './enquiry-handler';
+import { replay, type EnquiryStore } from './enquiry-handler';
 
 /**
  * A store for the preview environment only: one JSON line per enquiry in a
@@ -25,7 +25,7 @@ export class FileEnquiryStore implements EnquiryStore {
 
   async save(enquiry: StoredEnquiry): Promise<EnquiryReceipt> {
     const existing = this.all().find((row) => row.enquiry.idempotencyKey === enquiry.idempotencyKey);
-    if (existing) return existing.receipt;
+    if (existing) return replay(existing, enquiry);
     const day = enquiry.consent.givenAt.slice(0, 10).replace(/-/g, '');
     const receipt = { reference: `ENQ-${day}-${randomUUID().slice(0, 8).toUpperCase()}`, createdAt: enquiry.consent.givenAt };
     appendFileSync(this.file, `${JSON.stringify({ receipt, enquiry })}\n`, { mode: 0o600 });

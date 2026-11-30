@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { products } from '../../src/data/catalog';
 import { evidenceRecords } from '../../src/data/evidence';
 import {
-  activate, AuditLog, figureAllowed, splitFeatures, type EvidenceRecord,
+  activate, AuditLog, figureAllowed, sameParty, splitFeatures, type EvidenceRecord,
 } from '../../src/rules/evidence';
 
 const draft = (over: Partial<EvidenceRecord> = {}): EvidenceRecord => ({
@@ -132,5 +132,34 @@ describe('what a product page may show', () => {
     const { shown, omitted } = splitFeatures(p.id, p.features, [], '2026-11-13');
     expect(shown).toEqual(['อ่านบาร์โค้ด 1D/2D', 'เชื่อมต่อแบบมีสาย; USB, RS-232, RS-485 และ Keyboard Wedge ตามชุดอุปกรณ์']);
     expect(omitted).toHaveLength(2);
+  });
+});
+
+describe('who counts as the author (review finding F9)', () => {
+  const author = 'Claude (drafting assistant)';
+
+  it.each([
+    'Claude (drafting assistant)',
+    '  claude (DRAFTING assistant)  ',
+    'Claude (drafting  assistant)',
+    'Claude (drafting assistant).',
+    'Claude',
+    'The drafting assistant',
+    'drafting-assistant, Claude',
+  ])('treats "%s" as the author', (approver) => {
+    expect(sameParty(approver, author)).toBe(true);
+  });
+
+  it.each([
+    'Arithach Chartariyapong, CEO, Asian Coding Systems',
+    'ACS product manager',
+    'x',
+  ])('treats "%s" as someone else — the gate compares names and cannot know who really approved', (approver) => {
+    expect(sameParty(approver, author)).toBe(false);
+  });
+
+  it('never matches an empty name', () => {
+    expect(sameParty('', author)).toBe(false);
+    expect(sameParty('—', author)).toBe(false);
   });
 });

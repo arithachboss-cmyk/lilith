@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-30T14:50:31.318Z",
+  "ranAt": "2026-11-30T15:14:59.064Z",
   "kind": "lab measurement on a local preview server — not field data",
   "browser": "Chromium 158.0.8127.36",
   "profile": {
@@ -20,7 +20,8 @@
   "caveats": [
     "Fallback fonts: web fonts are blocked in the build container, so font loading cost is not represented.",
     "Product images are placeholders, so image weight is not represented. Real images will raise LCP.",
-    "The interaction figure is the slowest single event observed after the page finished loading, an approximation of INP for one interaction.",
+    "The interaction figure is the slowest single event the browser counts as an interaction, or that happened after loading ended; an approximation of INP for one interaction.",
+    "The script performs no interaction while a page is loading, so responsiveness during loading is not measured. An interaction too quick to record (under 16 ms) is reported as <16; the home page performs none.",
     "loadEvents are hover events the browser dispatches by itself during navigation and holds until first paint. They are reported, not judged: no one interacted, and the wait they show is the one LCP measures."
   ],
   "passed": 5,
@@ -29,7 +30,7 @@
   "pages": [
     {
       "route": "/",
-      "lcpMs": 608,
+      "lcpMs": 572,
       "cls": 0,
       "interaction": "none",
       "slowestInteractionMs": null,
@@ -39,45 +40,45 @@
           "pointerenter",
           "mouseover"
         ],
-        "slowestMs": 432
+        "slowestMs": 392
       },
       "pass": true
     },
     {
       "route": "/products/",
-      "lcpMs": 620,
+      "lcpMs": 656,
       "cls": 0,
       "interaction": "filter tap + search input",
-      "slowestInteractionMs": 32,
+      "slowestInteractionMs": 24,
       "loadEvents": {
         "names": [
           "pointerover",
           "pointerenter",
           "mouseover"
         ],
-        "slowestMs": 448
+        "slowestMs": 480
       },
       "pass": true
     },
     {
       "route": "/products/te200/",
-      "lcpMs": 600,
+      "lcpMs": 648,
       "cls": 0,
       "interaction": "add to basket tap",
-      "slowestInteractionMs": 32,
+      "slowestInteractionMs": 40,
       "loadEvents": {
         "names": [
           "pointerover",
           "pointerenter",
           "mouseover"
         ],
-        "slowestMs": 416
+        "slowestMs": 472
       },
       "pass": true
     },
     {
       "route": "/products/1950g/",
-      "lcpMs": 608,
+      "lcpMs": 644,
       "cls": 0,
       "interaction": "add to basket tap",
       "slowestInteractionMs": 32,
@@ -87,23 +88,23 @@
           "pointerenter",
           "mouseover"
         ],
-        "slowestMs": 432
+        "slowestMs": 472
       },
       "pass": true
     },
     {
       "route": "/enquiry/",
-      "lcpMs": 556,
+      "lcpMs": 584,
       "cls": 0,
       "interaction": "next step tap (shows validation errors)",
-      "slowestInteractionMs": 32,
+      "slowestInteractionMs": 24,
       "loadEvents": {
         "names": [
           "pointerover",
           "pointerenter",
           "mouseover"
         ],
-        "slowestMs": 376
+        "slowestMs": 400
       },
       "pass": true
     }

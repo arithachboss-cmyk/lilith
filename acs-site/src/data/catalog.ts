@@ -93,18 +93,7 @@ export function categoryById(id: string): Category | undefined {
   return categories.find((c) => c.id === id);
 }
 
-export function productPath(id: string): string {
-  return `/products/${id}/`;
-}
-
-/**
- * Category pages (decision D-09, Owner, 2026-11-13). They sit outside
- * `/products/` because two catalogue entries are named `labels` and `rfid`,
- * the same as their categories.
- */
-export function categoryPath(id: CategoryId): string {
-  return `/categories/${id}/`;
-}
+export { categoryPath, productPath } from './paths';
 
 export function productsIn(id: CategoryId): Product[] {
   return products.filter((p) => p.category === id);

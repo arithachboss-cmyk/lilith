@@ -32,7 +32,7 @@ const observe = () => {
     for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cwv.cls += entry.value;
   }).observe({ type: 'layout-shift', buffered: true });
   new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) window.__cwv.events.push({ name: entry.name, start: entry.startTime, duration: entry.duration });
+    for (const entry of list.getEntries()) window.__cwv.events.push({ name: entry.name, start: entry.startTime, duration: entry.duration, interactionId: entry.interactionId ?? 0 });
   }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
 };
 
@@ -83,8 +83,15 @@ try {
     await page.waitForTimeout(700);
 
     const m = await page.evaluate(() => window.__cwv);
-    const during = m.events.filter((e) => e.start >= interactionStart);
-    const before = m.events.filter((e) => e.start < interactionStart);
+    // Judged: every event the browser itself counts as an interaction (a tap, a click, a
+    // key: interactionId above 0) whenever it happened, plus every event after loading
+    // ended (typing done by the test driver arrives as `input` with no interaction id).
+    // Not judged: events with no interaction id during loading, which are the browser's
+    // own hover events. The first version of this fix cut by time alone, so a slow tap
+    // during loading would have passed (review finding F10).
+    const judged = (e) => e.interactionId > 0 || e.start >= interactionStart;
+    const during = m.events.filter(judged);
+    const before = m.events.filter((e) => !judged(e));
     const inp = during.length ? Math.max(...during.map((e) => e.duration)) : null;
     rows.push({
       route,
@@ -122,7 +129,8 @@ writeFileSync(join(out, 'cwv.json'), JSON.stringify({
   caveats: [
     'Fallback fonts: web fonts are blocked in the build container, so font loading cost is not represented.',
     'Product images are placeholders, so image weight is not represented. Real images will raise LCP.',
-    'The interaction figure is the slowest single event observed after the page finished loading, an approximation of INP for one interaction.',
+    'The interaction figure is the slowest single event the browser counts as an interaction, or that happened after loading ended; an approximation of INP for one interaction.',
+    'The script performs no interaction while a page is loading, so responsiveness during loading is not measured. An interaction too quick to record (under 16 ms) is reported as <16; the home page performs none.',
     'loadEvents are hover events the browser dispatches by itself during navigation and holds until first paint. They are reported, not judged: no one interacted, and the wait they show is the one LCP measures.',
   ],
   passed: rows.filter((r) => r.pass).length,

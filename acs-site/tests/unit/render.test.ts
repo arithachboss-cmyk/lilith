@@ -3,6 +3,7 @@ import { isIndexable, statusConfig, systemBadgeText, type StatusConfig } from '.
 import { products } from '../../src/data/catalog';
 import { esc } from '../../src/render/html';
 import {
+  englishLine,
   aboutPage, cataloguePage, enquiryPage, homePage, productPage, statusPage,
 } from '../../src/render/pages';
 import type { EvidenceRecord } from '../../src/rules/evidence';
@@ -114,5 +115,31 @@ describe('other pages', () => {
 
   it('escapes HTML', () => {
     expect(esc(`<a href="x">&'`)).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&#39;');
+  });
+});
+
+describe('the second description line (review finding F5)', () => {
+  it('is not printed when the catalogue repeats the Thai sentence there', () => {
+    for (const id of ['wax-ribbons', 'wax-resin-ribbons', 'resin-ribbons']) {
+      const product = products.find((p) => p.id === id)!;
+      expect(product.description).toBe(product.thaiDescription);
+      expect(englishLine(product)).toBe('');
+      const html = productPage(product, [], '2026-11-13');
+      const body = html.slice(html.indexOf('<body'));
+      expect(body.split(product.thaiDescription).length - 1).toBe(1);
+    }
+  });
+
+  it('is printed once, marked as English, when it is English', () => {
+    const te200 = products.find((p) => p.id === 'te200')!;
+    expect(englishLine(te200)).toContain('lang="en"');
+    expect(productPage(te200, [], '2026-11-13').split(te200.description).length - 1).toBe(1);
+  });
+
+  it('is never marked as English when it holds Thai text', () => {
+    for (const product of products) {
+      const line = englishLine(product);
+      if (/[฀-๿]/.test(product.description)) expect(line).not.toContain('lang="en"');
+    }
   });
 });

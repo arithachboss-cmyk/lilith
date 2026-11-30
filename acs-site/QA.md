@@ -7,8 +7,11 @@ these have happened, and none has:
 
 1. M2 is complete — the decisions are made and built, but it still waits on material from
    ACS (see "Open items").
-2. Someone other than the author has reviewed this exact commit. Until then every result
-   below counts as **NOT RECEIVED**.
+2. Someone other than the author has reviewed this exact commit and accepted it. One
+   review has been made, of the earlier commit `9a00523`, by a separate agent, and it did
+   **not** accept that commit (`reviews/2026-11-30-on-9a00523.md`). The fixes made in
+   answer (`reviews/RESPONSE.md`) have been seen by their author only. Every result below
+   therefore still counts as **NOT RECEIVED**.
 3. The Owner has done UAT (checklist at the end).
 
 Everything in this report was produced by `npm run qa` and `node tests/qa/offline.mjs`.
@@ -17,29 +20,39 @@ evidence file is missing is reported NOT RUN, never assumed.
 
 ## Acceptance matrix (PRD T1–T18)
 
+<!-- matrix:start (written by scripts/qa-summary.ts; do not edit by hand) -->
 | # | What it proves | Result | Evidence in `test-results/` |
 |---|---|---|---|
-| T1 | Every rule and parser behaves, including on Thai input | PASS · 264/264 unit tests | `unit.json` |
-| T2 | A clean checkout builds and tests with no network access | PASS · 10/10 steps on `1bcf84a`, network blocked (the slice is one of the steps) | `offline.json` |
-| T3 | 14 product routes return 200 with distinct headings | PASS · E01, E02, E31 | `e2e.json` |
-| T4 | Self-referencing canonical on every indexable page; no page answers at two addresses | PASS · 7/7 + E28, E29, E36 | `canonical.json`, `links.json` |
-| T5 | Product text is present with JavaScript disabled | PASS · E07, E08, E33, E37 | `norender.json` |
-| T6 | No internal link resolves to a 404 | PASS · E05, E06 | `links.json` |
-| T7 | The sitemap lists every indexable URL and only those; robots.txt names it | PASS · 10/10 | `sitemap.json` |
-| T8 | The claim scanner reports zero BLOCKED over the built HTML | PASS · BLOCKED 0, EVIDENCE_REQUIRED 92; both about-page claim rows CLEARED | `claims.json` |
-| T9 | No serious or critical accessibility violation at 360 and 1280 px | PASS · E26 at both widths | `axe.json` |
-| T10 | No horizontal page scroll at 360 or 1280 px | PASS · E25 at both widths | `overflow.json` |
-| T11 | The enquiry form refuses an empty required field and announces each error | PASS · E15, E16, E24 | `e2e.json` |
-| T12 | Submitting returns not-connected and no success message appears | PASS · E19, E20 + 4 unit tests | `e2e.json`, `unit.json` |
-| T13 | Consent boxes start unticked; service consent required; marketing consent not | PASS · E13, E17, E18 | `e2e.json` |
-| T14 | After a filled form, storage and URLs hold nothing personal | PASS · E21, E22, E23 | `pii.json` |
-| T15 | A figure is shown only under an active evidence record; any other is held back and named | PASS · 7 shown, each under an approved record; 0 held back; E09 on all 14 product pages | `claims.json`, `norender.json` |
-| T16 | An evidence record cannot go active when its approver is its author | PASS · 9 unit tests | `unit.json` |
-| T17 | Product structured data validates and carries no price or availability | PASS · 8/8 + E32 | `schema.json` |
-| T18 | Screenshots of every page type at 360 and 1280 px, reviewed by eye | **HUMAN STEP** · 22 captured, seen by the author only | `screens/*.png` |
+| T1 | Every rule and parser behaves, including on Thai input | PASS · 370/370 unit tests | `unit.json` |
+| T2 | A clean checkout builds and tests with no network access | **NOT RUN** · ran on 1bcf84a; 30 code file(s) changed since — run tests/qa/offline.mjs again on a committed tree | `offline.json` |
+| T3 | 14 product routes return 200 with distinct headings | PASS · 3/3 checks (E01, E02, E31) | `e2e.json` |
+| T4 | Self-referencing canonical on every indexable page; no page answers at two addresses | PASS · 7/7 checks · 3/3 checks (E28, E29, E36) | `canonical.json, links.json` |
+| T5 | Product text is present with JavaScript disabled | PASS · 4/4 checks (E07, E08, E33, E37) | `norender.json` |
+| T6 | No internal link resolves to a 404 | PASS · 2/2 checks (E05, E06) | `links.json` |
+| T7 | The sitemap lists every indexable URL and only those; robots.txt names it | PASS · 10/10 checks | `sitemap.json` |
+| T8 | The claim scanner reports zero BLOCKED over the built HTML | PASS · BLOCKED 0 · EVIDENCE_REQUIRED 89 | `claims.json` |
+| T9 | No serious or critical accessibility violation at 360 and 1280 px | PASS · 2/2 checks (E26) | `axe.json` |
+| T10 | No horizontal page scroll at 360 or 1280 px | PASS · 2/2 checks (E25) | `overflow.json` |
+| T11 | The enquiry form refuses an empty required field and announces each error | PASS · 3/3 checks (E15, E16, E24) | `e2e.json` |
+| T12 | Submitting returns not-connected and no success message appears | PASS · 2/2 checks (E19, E20) · 4/4 unit tests | `e2e.json` |
+| T13 | Consent boxes start unticked; service consent required; marketing consent not | PASS · 3/3 checks (E13, E17, E18) | `e2e.json` |
+| T14 | After a filled form, storage and URLs hold nothing personal | PASS · 3/3 checks (E21, E22, E23) | `pii.json` |
+| T15 | A figure is shown only under an active evidence record; any other is held back and named | PASS · 7 figures shown, each under an approved record; 0 held back; 7 active records · 1/1 checks (E09) · 6/6 unit tests | `claims.json, norender.json` |
+| T16 | An evidence record cannot go active when its approver is named as its author (the gate compares names; it cannot establish who approved) | PASS · 9/9 unit tests | `unit.json` |
+| T17 | Product structured data validates and carries no price or availability | PASS · 8/8 checks · 1/1 checks (E32) | `schema.json` |
+| T18 | Screenshots of every page type at 360 and 1280 px, reviewed by eye | **HUMAN STEP** · 24 screenshots captured. Looked at by the author only; a second pair of eyes has not seen them. | `screens/*.png` |
 
-**PASS 17 · FAIL 0 · NOT RUN 0 · HUMAN STEP 1.** End-to-end: 43/43 checks. Enquiry slice: 12/12 checks against a throwaway test store.
-`../acs-seo/tools/regression.sh`: 44 checks pass.
+**PASS 16 · FAIL 0 · NOT RUN 1 · HUMAN STEP 1.**
+
+| Beyond the PRD matrix | Result |
+|---|---|
+| Enquiry slice | PASS (test store only) · 14/14 checks: browser to handler to a throwaway file store; nothing reaches ACS |
+| Lab performance | PASS (lab only) · 5/5 pages within target on a local server; not field data |
+| Host check | PASS (preview server only; never run against the production host) · 10/10 checks against the preview server |
+<!-- matrix:end -->
+
+End-to-end, slice and unit counts are in the rows above and in `test-results/`; they are
+not repeated in prose here. `../acs-seo/tools/regression.sh`: 44 checks pass.
 
 What these results do **not** say: T4 and T7 are proven on a live-config variant rendered
 in memory, because the shipped build is demo and has no canonical or sitemap at all. T2
@@ -51,7 +64,9 @@ project's own rules, not against Google's validator.
 
 Q-01 and Q-03 were found by looking, not by the tests that existed at the time. Q-01 and
 Q-02 now have a test that fails against the old code. Q-05 is a defect in a test, not in
-the site.
+the site. The rows marked R- were found by the independent review, not by the author:
+every automated check was green while they were present. The full list of findings and
+what was done about each is in `reviews/RESPONSE.md`.
 
 | # | Defect | Found by | Fix | Guard |
 |---|---|---|---|---|
@@ -59,6 +74,11 @@ the site.
 | Q-03 | The acceptance matrix accepted an offline run (T2) made on older code and showed PASS. | Reading the M2b summary | T2 is NOT RUN when code changed since the commit the offline run used | Seen to report NOT RUN before the re-run on `74d1468` |
 | Q-04 | In the slice, a successful receipt was drawn in the error colour, and the form stayed up after a success so the same enquiry could be sent again. | Screenshot review of `slice-enquiry-success-360.png`; 11 of 11 checks passed with both present | The receipt is styled by outcome; the form is hidden once sent | S12 |
 | Q-05 | The lab performance check failed 0/5 on a newer Chromium (158): it counted hover events the browser dispatches by itself during page load as the slowest "interaction" (408–496 ms). The pages had not changed. | `npm run qa` stopped at this step on 2026-11-26 | Events are split at the moment loading ends: later ones are the interaction and are judged; earlier ones are reported as `loadEvents` and not judged. The browser version is now recorded | None beyond the report itself. **This changes a measuring instrument after it failed, so it needs a reviewer's eye more than any other item here** |
+| R-F1 | The published `app.js` carried the Owner's name, the override and note records and every catalogue detail line, shown or not, while this report said "nothing internal is published" | Independent review of `9a00523` | The browser is given eight fields per product and imports no data file | The build refuses a bad bundle; E43 on the served file |
+| R-F4 | Errors stayed under fields the visitor had corrected | Independent review | Errors are cleared once the form is valid | E42, seen to fail without the fix |
+| R-F5 | The three ribbon pages printed one sentence twice, the second marked as English | Independent review | A repeated line is not printed | 3 unit tests; a ribbon page is now in the screenshot sample |
+| R-F3 | One enquiry was stored twice when the answer was lost, and the visitor was told it had not arrived | Independent review | One key per enquiry; a used key refuses a different enquiry; the message says only what is known | S13, seen to fail without the fix |
+| R-F8 | Screenshots of a page that no longer existed were kept as evidence, and three numbers in this report and the README disagreed with the evidence files | Independent review | Each run starts with no screenshots of its own; the matrix above is written from the evidence | The matrix can no longer be typed by hand |
 | Q-02 | A model number ending in a unit letter (`1950g`) was read as a spec figure, "1950 g". It failed safe (a line would be omitted, not wrongly shown) and needed an exemption in `verify.ts`. | Listed as a known limit at M2a | Catalogue model tokens are excluded by exact match | 2 unit tests; the exemption is removed |
 
 Q-01 is the reason T18 matters: 35/35 automated checks passed while the defect was on
@@ -122,7 +142,11 @@ seen for one interaction per page, an approximation of INP.
 | L0: price and stock wording modes, image manifest, old-address plan, launch readiness | `tests/unit/launch.test.ts` (19), E38 |
 | L1: the enquiry endpoint, the HTTP backend and the slice config | `tests/unit/enquiry-handler.test.ts` (33) |
 | L1: one enquiry from a real browser to a file on disk and back | `tests/e2e/slice.mjs` (S01–S12) → `slice.json` |
-| L2: nothing internal is published. The build report is written to `test-results/`, not `dist/` | E39 — seen to fail (42/43) with `build-report.json` planted in `dist/`, then pass again |
+| L2: no internal file is published. The build report is written to `test-results/`, not `dist/` | E39 — seen to fail (42/43) with `build-report.json` planted in `dist/`, then pass again. **E39 checks file names only; the claim it was first given, "nothing internal is published", was false until R1** |
+| L3: the host's instructions and headers (Vercel chosen, nothing deployed) | `tests/unit/host.test.ts` (11), E40, E41 (seen to fail, 40/45, with the policy refusing the stylesheet), `tests/host/check.mjs` H01–H10 against the preview server only |
+| R1: the browser script carries nothing internal | `tests/unit/client-bundle.test.ts`, the build's own gate, E43 |
+| R1: enquiry endpoint after review (retry, used key, items, size limit, content type, characters) | `tests/unit/enquiry-handler.test.ts`, S13, S14 |
+| R1: scope words, units and name comparison, each stated as the filter it is | `tests/unit/scope.test.ts`, `tests/unit/evidence.test.ts` |
 
 ## Open items that keep M2 (and so M3) open
 

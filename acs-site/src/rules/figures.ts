@@ -15,7 +15,8 @@
  */
 import { products } from '../data/catalog';
 
-const NUM = String.raw`\d+(?:[.,]\d+)?`;
+// Thai digits count as digits: a figure typed as ๓๐๐ dpi is still a figure.
+const NUM = String.raw`[\d๐-๙]+(?:[.,][\d๐-๙]+)*`;
 // A range (0–50) or a short list of alternatives (203 หรือ 300) shares one unit,
 // so the whole run is one figure: evidence has to cover every number in it.
 const RANGE = String.raw`${NUM}(?:\s*(?:[–—-]|หรือ|และ|or|and|/)\s*${NUM})*`;
@@ -23,16 +24,16 @@ const RANGE = String.raw`${NUM}(?:\s*(?:[–—-]|หรือ|และ|or|and|
 const LATIN_UNITS = [
   '°\\s?[CF]', 'dpi', 'ips', 'mm/s', 'mm', 'cm', 'km', 'inch(?:es)?', 'in', 'px', 'ppm',
   'kg', 'g', 'lbs?', 'V', 'mAh', 'Wh', 'W', 'Hz', 'kHz', 'MHz', 'GHz', 'nm', 'ms', 'm',
-  'hours?', 'hrs?', '%',
+  'hours?', 'hrs?', '%', 'GB', 'MB', 'TB', 'years?', 'days?', '"',
 ];
 const THAI_UNITS = [
   'มม\\.?', 'ซม\\.?', 'เมตร', 'นิ้ว', 'พิกเซล', 'กรัม', 'กิโลกรัม', 'ชั่วโมง', 'ชม\\.?',
-  'วินาที', 'องศา', 'เปอร์เซ็นต์', 'ครั้ง',
+  'วินาที', 'องศา', 'เปอร์เซ็นต์', 'เปอร์เซนต์', 'ครั้ง', 'กก\\.?', 'ม\\.', 'ปี', 'เดือน', 'วัน', 'ราย(?!การ)',
 ];
 
 const PATTERNS: RegExp[] = [
   // Ingress protection rating: IP52, IP 65
-  /(?<![A-Za-z0-9])IP\s?\d{2}(?![A-Za-z0-9])/g,
+  /(?<![A-Za-z0-9])IP[\s-]?\d{2}(?![A-Za-z0-9])/g,
   // Dimensions or sensor size: 640 × 480 พิกเซล, 4 x 6 in
   new RegExp(String.raw`${NUM}\s*[×xX]\s*${NUM}(?:\s*(?:${[...LATIN_UNITS, ...THAI_UNITS].join('|')}))?`, 'g'),
   // Number (or range) + Latin unit. A Latin letter or digit may not follow the unit.

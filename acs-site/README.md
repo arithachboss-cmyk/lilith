@@ -46,6 +46,7 @@ testing a stale server from an earlier run.
 | L1 | Vertical slice: one enquiry travels browser → HTTP → server-side handler → store → receipt, in a preview build with a throwaway file store. The shipped build still refuses. Found and fixed by looking: a success shown in the error colour, and a form that could be sent twice | 264/264 | 42/42 + slice 12/12 | BLOCKED 0 |
 | L2 | The build report moved out of the published folder; a check proves no internal file is served. `REVIEW.md` added for the external reviewer. The lab performance check failed on a newer Chromium and was changed to report the browser's own load events separately (Q-05 in `QA.md`; needs review) | 264/264 | 43/43 + slice 12/12 | BLOCKED 0 |
 | L3 | Host chosen by the Owner (Vercel, D-14), nothing deployed. `vercel.json` is written from the same rules as the site; the preview server sends the same headers, so every end-to-end check runs under the production content security policy (E40, E41; E41 seen to fail, 40/45, with the policy set to refuse the stylesheet). A read-only check for the deployed address (H01–H10), run so far only against the preview server | 275/275 | 45/45 + slice 12/12 + host 10/10 | BLOCKED 0 |
+| R1 | Answer to the first independent review (`reviews/`). Fixed: internal records out of the browser script, with a build gate and a check on the served file (F1); stale form errors (F4); the doubled ribbon sentence (F5); one enquiry stored once on a retry, and an honest failure message (F3); items validated (F6); the size limit over HTTP (F7); stale screenshots and three wrong numbers (F8); the performance check judged by kind of event (F10). Tightened and restated as what they are: the word list for price and stock (F2) and the name comparison for approvals (F9). Copy and content observations left for the Owner (F12) | 370/370 | 47/47 + slice 14/14 + host 10/10 | BLOCKED 0 |
 | M3 (author's part) | QA harness, acceptance matrix T1–T18, offline clean-checkout run, lab Core Web Vitals; two defects found and fixed | 127/127 | 39/39 | BLOCKED 0 |
 
 `npm run verify` on the live-config variant: 13/13 at M1, 23/23 at M2a (17 URLs in its sitemap),
@@ -69,9 +70,10 @@ needs dated stock data; product pages need images. See "Still missing".
 | Consent is stored as given, with the version of the wording shown | `toStoredEnquiry`, `consentWordingVersion` |
 | Only an approved row of the old-address plan redirects | `src/build/redirects.ts`, `src/data/redirect-plan.json` |
 | A launch condition reads "ready" only when the thing exists | `src/build/launch.ts` |
-| Nothing about the build is published: no report, plan, approval list or source map in `dist/` | `scripts/build.ts`, checked by E39 |
+| Nothing about the build is published: no report, plan, approval list or source map in `dist/`, and none of it inside the script either | `scripts/build.ts`, checked by E39 for file names |
+| The browser script is made only from a listed set of modules and carries no internal record, name or detail line. It gets eight fields per product, not the catalogue | `src/build/client-bundle.ts`, `src/data/client-catalog.ts`; the build refuses a bad bundle, and E43 reads the served file. **Before 30 Nov 2026 this was false**: a reviewer found the Owner's name, the override records and every detail line in `app.js` |
 | A spec figure renders only under an active evidence record | `src/rules/evidence.ts`, `src/rules/figures.ts` |
-| Evidence goes draft → active only if the source quotes every figure, a source is named, and approver ≠ author; decisions are append-only | `src/rules/evidence.ts` |
+| Evidence goes draft → active only if the source quotes every figure, a source is named, and the approver is not named as the author; decisions are append-only. **The gate compares names. It cannot establish who really approved** | `src/rules/evidence.ts` |
 | Nothing personal in URLs, storage, cookies or logs | `src/client/main.ts` (state in memory), checked by E21–E23 |
 | A build that is not live is closed to crawlers | `isIndexable()` in `src/config/status.ts` |
 | One address per page; every other spelling is a 301 | `src/build/address.ts` |
@@ -80,6 +82,7 @@ needs dated stock data; product pages need images. See "Still missing".
 | A page's `lastmod` moves only when its content does; a changed page cannot keep its old date | `src/build/versions.ts`, `src/data/page-versions.json` |
 | Catalogue data is a verbatim snapshot, never edited to fit | `src/data/catalog.source.json` |
 | A note from ACS on a product page is a recorded Owner statement; it may not speak of price, stock or delivery, and its figures need approved evidence | `src/data/product-notes.json`, `src/rules/notes.ts` |
+| A catalogue line or note that uses a word for price, discount, stock, delivery, warranty, rank or customer count stops the build. **This is a list of words and a list of units, not an understanding of claims**: a claim worded outside both passes, so each new line still needs the Owner's reading | `src/rules/scope.ts`, `src/rules/figures.ts` |
 | A line shown differently from the snapshot needs a recorded Owner decision, and may only say less | `src/data/catalog.overrides.json`, `src/rules/overrides.ts` |
 | A category page states only what the catalogue states | `categoryPage` in `src/render/pages.ts`, `tests/unit/category.test.ts` |
 | The company copy is the governed draft, character for character | `src/content/about.json`, `tests/unit/about.test.ts` |
@@ -218,7 +221,7 @@ needs every alternative. A range needs both ends as a range. "300 dpi" is not co
 ## Limits right now
 
 - **The one-address rule is proven on the preview server only.** `scripts/serve.ts`
-  applies `src/build/address.ts`, and e2e checks all 20 pages against it. Whichever host
+  applies `src/build/address.ts`, and e2e checks all 26 pages against it. Whichever host
   serves the site must apply the same rule; a static host that also answers
   `/x/index.html` with 200 would give every page a second address. The canonical tag
   still names the right one, but the redirect is a hosting requirement, not something
@@ -285,8 +288,10 @@ needs every alternative. A range needs both ends as a range. "300 dpi" is not co
 ## Still missing (planned, not built)
 
 - A dated ACS price list, dated stock data, product images.
-- A redirect plan for the 81 dead URLs of the old site — needs Search Console data.
-  Only `/why-acs` is redirected so far, because the Owner named its new home.
+- Approval of the plan for the 81 dead addresses of the old site
+  (`src/data/redirect-plan.json`: 1 approved, 30 proposed, 50 with no equivalent). It was
+  drawn up without traffic or backlink data, and the reviewer questioned several targets
+  (`reviews/RESPONSE.md`, item 9). Only approved rows redirect.
 - A real enquiry backend, once the Owner says where enquiries go. It has to pass the
   contract in `tests/unit/enquiry-backend.test.ts`.
 - The Owner's choice of price and stock wording, the product images, and approval of the
@@ -294,8 +299,9 @@ needs every alternative. A range needs both ends as a range. "300 dpi" is not co
 
 ## Known scanner note
 
-`npm run claims` reports 90 `EVIDENCE_REQUIRED` and 2 `OWNER_REQUIRED` findings, and no
-`BLOCKED`. Almost all are CR-06 on a manufacturer's name used as a product brand
+`npm run claims` reports `EVIDENCE_REQUIRED` and `OWNER_REQUIRED` findings and no
+`BLOCKED`; the counts are in `test-results/claims.json` and are not repeated here, because
+a number typed into this file has already been wrong once. Almost all are CR-06 on a manufacturer's name used as a product brand
 (Honeywell, TSC, Zebra, Brady): the rule working as written, since a vendor name needs a
 human to confirm it is a spec reference and not a partnership claim.
 

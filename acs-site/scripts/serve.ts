@@ -56,10 +56,12 @@ const readBody = (req: IncomingMessage): Promise<string> => new Promise((done) =
   const chunks: Buffer[] = [];
   req.on('data', (chunk: Buffer) => {
     size += chunk.length;
-    // Stop collecting past the limit; the handler answers 413 on the oversized marker.
-    if (size <= MAX_BODY_BYTES + 1) chunks.push(chunk);
+    // Past the limit nothing more is kept: the body is not going to be read.
+    if (size <= MAX_BODY_BYTES) chunks.push(chunk);
   });
-  req.on('end', () => done(Buffer.concat(chunks).toString('utf8')));
+  // An oversized body is handed on as a marker one byte over the limit, so the handler
+  // answers 413 whatever the body held and however it was split into chunks (review F7).
+  req.on('end', () => done(size > MAX_BODY_BYTES ? ' '.repeat(MAX_BODY_BYTES + 1) : Buffer.concat(chunks).toString('utf8')));
   req.on('error', () => done(''));
 });
 

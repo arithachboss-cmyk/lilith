@@ -42,6 +42,16 @@ export interface EnquiryBackend {
 
 export type BuildResult = { ok: true; enquiry: StoredEnquiry } | { ok: false; errors: Errors };
 
+/**
+ * Two enquiries say the same thing: same contact, same details, same consent
+ * choices. The time each was given does not count, because a retry of one
+ * enquiry is sent later than its first attempt.
+ */
+export function sameEnquiry(a: StoredEnquiry, b: StoredEnquiry): boolean {
+  const core = (e: StoredEnquiry) => JSON.stringify([e.contact, e.details, e.consent.service, e.consent.marketing]);
+  return core(a) === core(b);
+}
+
 /** Turns what the form holds into what may be stored. Invalid input builds nothing. */
 export function toStoredEnquiry(fields: EnquiryFields, givenAt: string, idempotencyKey: string): BuildResult {
   const errors = validateEnquiry(fields);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T14:50:35.136Z",
+  "generatedAt": "2026-11-30T15:15:03.261Z",
   "counts": {
     "PASS": 16,
     "FAIL": 0,
@@ -12,7 +12,7 @@
     "externalReview": false,
     "ownerUat": false,
     "open": false,
-    "why": "M3 closes only when M2 is complete, someone other than the author has reviewed the exact commit, and the Owner has done UAT. None of the three has happened."
+    "why": "M3 closes only when M2 is complete, someone other than the author has reviewed the exact commit and accepted it, and the Owner has done UAT. None of the three has happened: the one review made so far was of an earlier commit and did not accept it (reviews/)."
   },
   "tests": [
     {
@@ -20,14 +20,14 @@
       "proves": "Every rule and parser behaves, including on Thai input",
       "evidence": "unit.json",
       "status": "PASS",
-      "detail": "275/275 unit tests"
+      "detail": "370/370 unit tests"
     },
     {
       "id": "T2",
       "proves": "A clean checkout builds and tests with no network access",
       "evidence": "offline.json",
       "status": "NOT RUN",
-      "detail": "ran on 1bcf84a; 6 code file(s) changed since — run tests/qa/offline.mjs again on a committed tree"
+      "detail": "ran on 1bcf84a; 30 code file(s) changed since — run tests/qa/offline.mjs again on a committed tree"
     },
     {
       "id": "T3",
@@ -122,7 +122,7 @@
     },
     {
       "id": "T16",
-      "proves": "An evidence record cannot go active when its approver is its author",
+      "proves": "An evidence record cannot go active when its approver is named as its author (the gate compares names; it cannot establish who approved)",
       "evidence": "unit.json",
       "status": "PASS",
       "detail": "9/9 unit tests"
@@ -139,17 +139,17 @@
       "proves": "Screenshots of every page type at 360 and 1280 px, reviewed by eye",
       "evidence": "screens/*.png",
       "status": "HUMAN STEP",
-      "detail": "23 screenshots captured. Looked at by the author only; a second pair of eyes has not seen them."
+      "detail": "24 screenshots captured. Looked at by the author only; a second pair of eyes has not seen them."
     }
   ],
   "beyondThePrdTests": {
     "hostCheck": {
       "status": "PASS (preview server only; never run against the production host)",
-      "detail": "10/10 checks against http://127.0.0.1:38171"
+      "detail": "10/10 checks against http://127.0.0.1:35023"
     },
     "enquirySlice": {
       "status": "PASS (test store only)",
-      "detail": "12/12 checks: browser to handler to a throwaway file store; nothing reaches ACS"
+      "detail": "14/14 checks: browser to handler to a throwaway file store; nothing reaches ACS"
     },
     "coreWebVitals": {
       "status": "PASS (lab only)",

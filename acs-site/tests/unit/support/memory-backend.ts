@@ -1,5 +1,5 @@
 import type { EnquiryBackend, EnquiryReceipt, StoredEnquiry } from '../../../src/data/enquiry-backend';
-import type { EnquiryStore } from '../../../src/server/enquiry-handler';
+import { replay, type EnquiryStore } from '../../../src/server/enquiry-handler';
 
 /**
  * A backend that lives only in tests. It exists to prove the store and the
@@ -18,7 +18,7 @@ export class MemoryBackend implements EnquiryBackend, EnquiryStore {
   async submit(enquiry: StoredEnquiry): Promise<EnquiryReceipt> {
     this.calls += 1;
     const existing = this.stored.get(enquiry.idempotencyKey);
-    if (existing) return existing.receipt;
+    if (existing) return replay(existing, enquiry);
     const receipt = { reference: `T-${String(this.stored.size + 1).padStart(4, '0')}`, createdAt: enquiry.consent.givenAt };
     this.stored.set(enquiry.idempotencyKey, { enquiry, receipt });
     return receipt;

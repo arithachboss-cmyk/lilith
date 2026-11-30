@@ -1,11 +1,17 @@
 import { addToBasket, BASKET_KEY, parseBasket, removeFromBasket } from '../data/basket';
-import { productById, productPath, products } from '../data/catalog';
-import { submitEnquiry } from '../data/store';
+import type { ClientProduct } from '../data/client-catalog';
+import { productPath } from '../data/paths';
+import { newKey, submitEnquiry } from '../data/store';
 import {
   emptyEnquiry, errorsForStep, STEP_FIELDS, validateEnquiry,
   type EnquiryFields, type Errors, type FieldName,
 } from '../rules/enquiry';
 import { filterProducts } from '../rules/search';
+
+/** Written in by the build from data/client-catalog.ts. This file imports no data file. */
+declare const __ACS_CATALOG__: ClientProduct[];
+const products: readonly ClientProduct[] = __ACS_CATALOG__;
+const productById = (id: string): ClientProduct | undefined => products.find((p) => p.id === id);
 
 function one<T extends HTMLElement>(selector: string, root: ParentNode = document): T | null {
   return root.querySelector<T>(selector);
@@ -230,6 +236,7 @@ function initEnquiry(): void {
     show(true);
   });
 
+  let attempt: { key: string; content: string } | null = null;
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (busy) return;
@@ -248,9 +255,15 @@ function initEnquiry(): void {
         return;
       }
     }
+    // Everything is valid now. Errors from an earlier attempt must not stay under
+    // fields that have since been corrected (review finding F4).
+    for (const s of [1, 2, 3] as const) showErrors({}, STEP_FIELDS[s]);
     busy = true;
     send.disabled = true;
-    const outcome = await submitEnquiry(state);
+    // A retry of the same enquiry carries the same key, so it cannot be stored twice.
+    const content = JSON.stringify(state);
+    if (!attempt || attempt.content !== content) attempt = { key: newKey(), content };
+    const outcome = await submitEnquiry(state, undefined, undefined, undefined, attempt.key);
     busy = false;
     send.disabled = false;
     result.hidden = false;

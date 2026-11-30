@@ -243,3 +243,93 @@ describe('the slice never becomes the shipped site', () => {
     expect(statusPage(slice)).toContain('ส่งไปยังที่เก็บทดสอบเท่านั้น ยังไม่ถึงทีมขาย ACS');
   });
 });
+
+describe('the products named in an enquiry (review finding F6)', () => {
+  it.each([
+    ['text that is not a product id', ['<script>alert(1)</script>']],
+    ['an unknown id', ['not-a-product']],
+    ['a path', ['../../etc/passwd']],
+    ['the same product twice', ['te200', 'te200']],
+    ['a long string', ['x'.repeat(20000)]],
+  ])('refuses %s and stores nothing', async (_name, items) => {
+    const store = new MemoryBackend();
+    const out = await handleEnquiry(request({ body: body({ items }) }), deps(store));
+    expect(out.status).toBe(422);
+    expect(JSON.parse(out.body)).toEqual({ ok: false, code: 'invalid', fields: ['items'] });
+    expect(store.stored.size).toBe(0);
+  });
+
+  it('accepts catalogue ids, and none at all', async () => {
+    for (const items of [['te200', '1950g'], []]) {
+      const out = await handleEnquiry(request({ body: body({ items }) }, { 'idempotency-key': `${KEY.slice(0, 30)}${items.length}00000` }), deps());
+      expect(out.status).toBe(201);
+    }
+  });
+
+  it('refuses the same interest twice', async () => {
+    const out = await handleEnquiry(request({ body: body({ interests: ['scanners', 'scanners'] }) }), deps());
+    expect(out.status).toBe(422);
+    expect(JSON.parse(out.body).fields).toEqual(['interests']);
+  });
+});
+
+describe('one enquiry is stored once (review finding F3)', () => {
+  it('answers the first receipt when the same enquiry arrives again under its key, even later', async () => {
+    const store = tempStore();
+    const first = await handleEnquiry(request(), deps(store));
+    const again = await handleEnquiry(request(), deps(store, { now: () => '2026-11-14T04:05:00.000Z' }));
+    expect(again.status).toBe(201);
+    expect(JSON.parse(again.body).reference).toBe(JSON.parse(first.body).reference);
+    expect(store.all()).toHaveLength(1);
+  });
+
+  it('refuses a different enquiry under a key already used, and stores nothing more', async () => {
+    for (const store of [tempStore(), new MemoryBackend()]) {
+      await handleEnquiry(request(), deps(store));
+      const other = await handleEnquiry(request({ body: body({ name: 'ผู้ส่งอีกคน', email: 'other@example.com' }) }), deps(store));
+      expect(other.status).toBe(409);
+      expect(JSON.parse(other.body)).toEqual({ ok: false, code: 'key_reused' });
+      expect(store instanceof MemoryBackend ? store.stored.size : store.all().length).toBe(1);
+    }
+  });
+
+  it('never tells the visitor the enquiry "has not reached ACS", which a lost answer cannot show', () => {
+    expect(FAILED_MESSAGE).not.toContain('ยังไม่ถึง ACS');
+    expect(FAILED_MESSAGE).toContain('ยังไม่ได้รับคำยืนยัน');
+  });
+});
+
+describe('small holes in the endpoint (review finding F11)', () => {
+  it('answers 503, not 201, when the store returns a blank reference', async () => {
+    const blank: EnquiryStore = { save: async () => ({ reference: '   ', createdAt: now() }) };
+    expect((await handleEnquiry(request(), deps(blank))).status).toBe(503);
+  });
+
+  it.each(['application/json-patch+json', 'application/jsonp', 'text/json', 'application/json5'])('refuses the content type %s', async (type) => {
+    expect((await handleEnquiry(request({}, { 'content-type': type }), deps())).status).toBe(415);
+  });
+
+  it.each(['application/json', 'application/json; charset=utf-8', 'APPLICATION/JSON;charset=UTF-8'])('accepts the content type %s', async (type) => {
+    expect((await handleEnquiry(request({}, { 'content-type': type }), deps())).status).toBe(201);
+  });
+
+  it.each([
+    ['a null character in the name', { name: 'สมชาย\u0000' }, 'name'],
+    ['a line break in the name', { name: 'A\r\nBcc: x@evil.example' }, 'name'],
+    ['a direction override in the company', { company: `บริษัท‮ทดสอบ` }, 'company'],
+  ])('refuses %s', async (_name, over, field) => {
+    const out = await handleEnquiry(request({ body: body(over) }), deps());
+    expect(out.status).toBe(422);
+    expect(JSON.parse(out.body).fields).toEqual([field]);
+  });
+
+  it('forgets clients whose window has passed', () => {
+    let t = 0;
+    const limiter = new RateLimiter(1, 1000, () => t);
+    for (let i = 0; i < 1500; i += 1) limiter.allow(`client-${i}`);
+    t = 5000;
+    limiter.allow('one-more');
+    // Only the latest caller is remembered once every earlier window has closed.
+    expect(limiter.remembered).toBe(1);
+  });
+});

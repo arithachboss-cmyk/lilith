@@ -1,6 +1,7 @@
 import { productById } from '../data/catalog';
 import type { EvidenceRecord } from './evidence';
 import { extractFigures, quoteCovers } from './figures';
+import { OUT_OF_SCOPE } from './scope';
 
 /** Something ACS says about a product, on the Owner's recorded statement. */
 export interface ProductNote {
@@ -10,12 +11,6 @@ export interface ProductNote {
   statedOn: string;
   basis: string;
 }
-
-/**
- * Words a note may not use. Prices, stock and delivery each have their own
- * gate and their own evidence; a note is not a way around them.
- */
-const OUT_OF_SCOPE = /฿|บาท|THB|ราคา|ส่วนลด|โปรโมชั่น|สต็อก|พร้อมส่ง|มีสินค้า|ส่งภายใน|ภายใน\s*\d|จัดส่ง|in stock|ready to ship|รับประกัน|ดีที่สุด|อันดับ/i;
 
 /** Problems with the note itself, whatever the evidence says. */
 export function noteProblems(notes: readonly ProductNote[]): string[] {

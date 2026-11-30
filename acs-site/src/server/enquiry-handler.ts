@@ -1,4 +1,4 @@
-import { toStoredEnquiry, type EnquiryReceipt, type StoredEnquiry } from '../data/enquiry-backend';
+import { sameEnquiry, toStoredEnquiry, type EnquiryReceipt, type StoredEnquiry } from '../data/enquiry-backend';
 import { emptyEnquiry, type EnquiryFields } from '../rules/enquiry';
 
 /**
@@ -12,8 +12,25 @@ import { emptyEnquiry, type EnquiryFields } from '../rules/enquiry';
 export const MAX_BODY_BYTES = 32 * 1024;
 
 export interface EnquiryStore {
-  /** Must return the first receipt again when the same key is saved twice. */
+  /**
+   * Must return the first receipt again when the same enquiry arrives again
+   * under the same key, and must throw `KeyReused` when a different enquiry
+   * arrives under a key already used: answering the first receipt would tell a
+   * second sender their enquiry was saved when nothing was.
+   */
   save(enquiry: StoredEnquiry): Promise<EnquiryReceipt>;
+}
+
+export class KeyReused extends Error {
+  constructor() {
+    super('idempotency key already used for a different enquiry');
+  }
+}
+
+/** What a store does when a key it has seen arrives again. Shared so every store behaves alike. */
+export function replay(first: { enquiry: StoredEnquiry; receipt: EnquiryReceipt }, again: StoredEnquiry): EnquiryReceipt {
+  if (!sameEnquiry(first.enquiry, again)) throw new KeyReused();
+  return first.receipt;
 }
 
 export interface HandlerRequest {
@@ -45,8 +62,17 @@ export class RateLimiter {
   readonly #seen = new Map<string, number[]>();
   constructor(readonly limit: number, readonly windowMs: number, readonly clock: () => number = Date.now) {}
 
+  /** How many clients are being counted right now. */
+  get remembered(): number {
+    return this.#seen.size;
+  }
+
   allow(client: string): boolean {
     const now = this.clock();
+    // Forget clients whose window has passed, so the list cannot grow without end.
+    if (this.#seen.size > 1000) {
+      for (const [who, times] of this.#seen) if (times.every((t) => now - t >= this.windowMs)) this.#seen.delete(who);
+    }
     const recent = (this.#seen.get(client) ?? []).filter((t) => now - t < this.windowMs);
     if (recent.length >= this.limit) {
       this.#seen.set(client, recent);
@@ -91,7 +117,8 @@ export async function handleEnquiry(request: HandlerRequest, deps: HandlerDeps):
   if (request.method !== 'POST') return refuse(405, 'method_not_allowed', { allow: 'POST' });
   // A page on another site must not be able to post here on a visitor's behalf.
   if (request.headers.origin !== deps.allowedOrigin) return refuse(403, 'origin_not_allowed');
-  if (!/^application\/json\b/i.test(request.headers['content-type'] ?? '')) return refuse(415, 'json_only');
+  // Exactly JSON, with or without a charset. `application/json-patch+json` is not it.
+  if (!/^application\/json\s*(;.*)?$/i.test((request.headers['content-type'] ?? '').trim())) return refuse(415, 'json_only');
   if (new TextEncoder().encode(request.body).length > MAX_BODY_BYTES) return refuse(413, 'too_large');
   if (!deps.limiter.allow(request.client)) return refuse(429, 'too_many', { 'retry-after': String(Math.ceil(deps.limiter.windowMs / 1000)) });
 
@@ -113,9 +140,11 @@ export async function handleEnquiry(request: HandlerRequest, deps: HandlerDeps):
 
   try {
     const receipt = await deps.store.save(built.enquiry);
-    if (!receipt?.reference) return refuse(503, 'not_stored');
+    // A receipt with no reference, or a blank one, is not a receipt.
+    if (typeof receipt?.reference !== 'string' || !receipt.reference.trim()) return refuse(503, 'not_stored');
     return json(201, { ok: true, reference: receipt.reference, createdAt: receipt.createdAt, environment: deps.environment });
-  } catch {
+  } catch (error) {
+    if (error instanceof KeyReused) return refuse(409, 'key_reused');
     return refuse(503, 'not_stored');
   }
 }

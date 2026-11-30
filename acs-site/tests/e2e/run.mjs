@@ -2,7 +2,7 @@
 // applies the one-address rule the production host must also apply.
 // Plain Node on purpose: Playwright is pre-installed globally in the build
 // container and must not be re-installed per project.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +16,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const out = join(root, 'test-results');
 const screens = join(out, 'screens');
 mkdirSync(screens, { recursive: true });
+// A screenshot of a page that no longer exists must not survive as evidence (review
+// finding F8). This run owns every file here except the slice's, and starts from none.
+for (const file of readdirSync(screens)) if (!file.startsWith('slice-')) rmSync(join(screens, file));
 
 let BASE = '';
 const report = JSON.parse(readFileSync(join(out, 'build-report.json'), 'utf8'));
@@ -23,7 +26,7 @@ const ROUTES = report.routes;
 const PRODUCT_ROUTES = ROUTES.filter((r) => /^\/products\/[^/]+\/$/.test(r));
 const WIDTHS = [360, 1280];
 // One of each page type is enough for screenshots and axe; overflow runs on every route.
-const SAMPLE = ['/', '/products/', '/products/1950g/', '/products/tc22/', '/basket/', '/enquiry/', '/about/', '/categories/ribbons/', '/categories/scanners/', '/status/'];
+const SAMPLE = ['/', '/products/', '/products/1950g/', '/products/tc22/', '/products/wax-ribbons/', '/basket/', '/enquiry/', '/about/', '/categories/ribbons/', '/categories/scanners/', '/status/'];
 const PII = { name: 'สมชาย ทดสอบระบบ', phone: '081-555-0142', company: 'บริษัท ทดสอบอีทูอี จำกัด', email: 'e2e-check@example.com', message: 'ข้อความทดสอบลับเฉพาะ' };
 
 const checks = [];
@@ -327,6 +330,14 @@ try {
     check('E18', 'marketing consent is not required to submit', marketing === false);
     check('E19', 'the store boundary refuses the write and the screen says so', outcome === 'not_connected' && message.includes('ยังไม่ได้ส่งคำขอ'), `${outcome}: ${message.slice(0, 60)}`);
     check('E20', 'no success message appears without a success', !/บันทึกคำขอแล้ว|ส่งคำขอสำเร็จ|เลขอ้างอิง|ขอบคุณ/.test(pageText));
+    // E17 left an error under the consent box. It was then ticked and the form sent again:
+    // nothing may still say a corrected field is wrong (review finding F4).
+    const stale = await page.evaluate(() => ({
+      messages: [...document.querySelectorAll('[id^="err-"]')].filter((el) => !el.hidden && el.textContent.trim()).map((el) => el.id),
+      invalid: [...document.querySelectorAll('[aria-invalid="true"]')].map((el) => el.getAttribute('name')),
+    }));
+    check('E42', 'after a corrected resubmit no error stays on screen and no field stays marked invalid', stale.messages.length === 0 && stale.invalid.length === 0, JSON.stringify(stale));
+    await page.screenshot({ path: join(screens, `enquiry-after-submit-${page.viewportSize()?.width ?? 0}.png`), fullPage: true });
 
     const storage = await page.evaluate(() => ({
       local: Object.fromEntries(Object.entries(localStorage)),
@@ -396,8 +407,10 @@ try {
       axeResults.push({ route, width, violations: result.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help, targets: v.nodes.slice(0, 5).map((n) => n.target.join(' ')) })) });
       for (const v of serious) violations.push(`${route} ${v.id} ×${v.nodes.length}`);
 
+      // A link inside a sentence is not a standalone control. A button in `p.actions` is:
+      // skipping every <p> left the main buttons unmeasured (review finding F13).
       const tiny = await page.evaluate(() => [...document.querySelectorAll('a, button, input, select, textarea')]
-        .filter((el) => el.offsetParent !== null && !el.closest('p, li.card, .feature-list, .pending, .held, table') && !el.matches('.card-title a'))
+        .filter((el) => el.offsetParent !== null && !el.closest('p:not(.actions), li.card, .feature-list, .pending, .held, table') && !el.matches('.card-title a'))
         .map((el) => ({ el, r: el.getBoundingClientRect() }))
         .filter(({ el, r }) => r.height < 44 && !(el.matches('input[type="checkbox"]') && el.closest('label')?.getBoundingClientRect().height >= 44))
         .map(({ el, r }) => `${el.tagName.toLowerCase()}.${el.className || el.id} ${Math.round(r.height)}px`));
@@ -421,6 +434,24 @@ try {
         if (r.headers.get(key) !== value) wrongHeaders.push(`${path} ${key}=${r.headers.get(key)}`);
       }
     }
+    // app.js is published like a page, and no page check reads it (review finding F1).
+    // This reads the served file and looks for what must never be in it, taking the
+    // forbidden text straight from the data files, not from the build's own check.
+    const served = await (await fetch(`${BASE}/assets/app.js`)).text();
+    const data = (name) => JSON.parse(readFileSync(join(root, 'src', 'data', name), 'utf8'));
+    const snapshot = data('catalog.source.json');
+    const meant = snapshot.products.flatMap((p) => [p.id, p.brand, p.name, p.category, p.thaiTitle, p.thaiDescription, p.tag, p.keywords]).join('\n');
+    const never = [
+      ...snapshot.products.flatMap((p) => [...p.features, p.acsUrl ?? '', p.url, p.referenceLabel ?? '']),
+      snapshot._source ?? '',
+      ...data('product-notes.json').notes.flatMap((n) => [n.text, n.statedBy, n.basis]),
+      ...data('catalog.overrides.json').features.flatMap((o) => [o.from, o.reason, o.decidedBy]),
+      ...data('evidence-approvals.json').flatMap((a) => [a.approvedBy, a.statement ?? '']),
+    ].filter((t) => t.trim().length >= 4 && !meant.includes(t));
+    const leaked = [...new Set(never.filter((t) => served.includes(t)).map((t) => t.slice(0, 50)))];
+    const fieldNames = ['statedBy', 'decidedBy', 'approvedBy', '_rule', '_source', 'acsUrl', 'referenceLabel'].filter((f) => served.includes(f));
+    check('E43', `the served script holds none of ${never.length} internal texts and no internal field name`, served.length > 1000 && never.length > 50 && leaked.length === 0 && fieldNames.length === 0, [...leaked, ...fieldNames].join(' | '));
+
     check('E40', `the server sends the ${expected.length} headers in vercel.json on pages, assets and the 404`, expected.length >= 5 && wrongHeaders.length === 0, wrongHeaders.join(' | '));
     check('E41', 'no page in this run was refused anything by the content security policy', cspRefusals.length === 0, [...new Set(cspRefusals)].slice(0, 5).join(' | '));
   }

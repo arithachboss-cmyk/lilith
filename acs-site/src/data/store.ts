@@ -28,10 +28,20 @@ export const NOT_CONNECTED_MESSAGE =
 export const INVALID_MESSAGE =
   'ยังไม่ได้ส่งคำขอนี้ — ข้อมูลบางช่องยังไม่ครบหรือไม่ถูกต้อง กรุณาตรวจแล้วส่งอีกครั้ง';
 
+/**
+ * Said for every failure. It does not say the enquiry "has not reached ACS":
+ * when the answer was lost on the way back, that is not known (review finding
+ * F3). It says only what is known, that no confirmation came.
+ */
 export const FAILED_MESSAGE =
-  `ส่งคำขอไม่สำเร็จ ข้อมูลยังไม่ถึง ACS กรุณาลองส่งอีกครั้ง หรือโทร ${SITE.phoneDisplay}`;
+  `ส่งคำขอไม่สำเร็จ — ยังไม่ได้รับคำยืนยันว่าคำขอนี้ถึง ACS กรุณากดส่งอีกครั้ง หรือโทร ${SITE.phoneDisplay}`;
 
-const newKey = () => globalThis.crypto.randomUUID();
+/**
+ * One key per enquiry, not per attempt. The form keeps it while what was
+ * typed stays the same, so a retry after a lost answer is recognised by the
+ * server and stored once.
+ */
+export const newKey = (): string => globalThis.crypto.randomUUID();
 
 export async function submitEnquiry(
   payload: EnquiryFields,

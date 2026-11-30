@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-11-30T14:50:20.490Z",
-  "base": "http://127.0.0.1:41355",
+  "ranAt": "2026-11-30T15:14:48.317Z",
+  "base": "http://127.0.0.1:38675",
   "routes": 26,
-  "passed": 45,
+  "passed": 47,
   "failed": 0,
   "checks": [
     {
@@ -192,6 +192,12 @@
       "detail": ""
     },
     {
+      "id": "E42",
+      "name": "after a corrected resubmit no error stays on screen and no field stays marked invalid",
+      "pass": true,
+      "detail": "{\"messages\":[],\"invalid\":[]}"
+    },
+    {
       "id": "E21",
       "name": "after a filled form, storage, cookies and the URL hold nothing personal",
       "pass": true,
@@ -229,7 +235,7 @@
     },
     {
       "id": "E26-360",
-      "name": "no serious or critical accessibility violation at 360px (10 page types)",
+      "name": "no serious or critical accessibility violation at 360px (11 page types)",
       "pass": true,
       "detail": ""
     },
@@ -253,13 +259,19 @@
     },
     {
       "id": "E26-1280",
-      "name": "no serious or critical accessibility violation at 1280px (10 page types)",
+      "name": "no serious or critical accessibility violation at 1280px (11 page types)",
       "pass": true,
       "detail": ""
     },
     {
       "id": "E27-1280",
       "name": "standalone controls are at least 44px tall at 1280px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "E43",
+      "name": "the served script holds none of 96 internal texts and no internal field name",
       "pass": true,
       "detail": ""
     },

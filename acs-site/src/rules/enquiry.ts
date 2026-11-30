@@ -1,10 +1,10 @@
-import { categories } from '../data/catalog';
+import { CATEGORY_IDS, PRODUCT_IDS } from '../data/catalog-ids';
 
 export const INDUSTRIES = ['retail', 'logistics', 'manufacturing', 'healthcare', 'government', 'other'] as const;
 export const SCALES = ['single_site', 'multi_site', 'nationwide'] as const;
 export const COUNTRIES = ['TH', 'SG', 'MY', 'VN', 'ID', 'PH', 'LA', 'KH', 'MM', 'CN', 'JP', 'US', 'GB', 'AU'] as const;
 /** Interests are the catalogue's own six categories; nothing is added. */
-export const INTERESTS: readonly string[] = categories.map((c) => c.id);
+export const INTERESTS: readonly string[] = CATEGORY_IDS;
 
 export const LABELS: Record<string, string> = {
   retail: 'ค้าปลีก / Retail',
@@ -73,11 +73,19 @@ export function emptyEnquiry(): EnquiryFields {
 /** Thai text is measured in code points, not UTF-16 units. */
 const length = (s: string) => [...s].length;
 
+/**
+ * Control characters (a line break among them) and the characters that reverse
+ * text direction. A one-line field has no use for them, and a name carrying a
+ * line break could become a header line in whatever later delivers the enquiry.
+ */
+const UNPRINTABLE = /[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/;
+
 export function validateEnquiry(f: EnquiryFields): Errors {
   const e: Errors = {};
   const name = f.name.trim();
   if (!name) e.name = 'กรุณากรอกชื่อผู้ติดต่อ';
   else if (length(name) > 200) e.name = 'ชื่อยาวเกิน 200 ตัวอักษร';
+  else if (UNPRINTABLE.test(name)) e.name = 'ชื่อมีอักขระที่ใช้ไม่ได้';
 
   const digits = f.phone.replace(/\D/g, '');
   if (!f.phone.trim()) e.phone = 'กรุณากรอกเบอร์โทรศัพท์';
@@ -87,6 +95,7 @@ export function validateEnquiry(f: EnquiryFields): Errors {
   const company = f.company.trim();
   if (!company) e.company = 'กรุณากรอกชื่อบริษัทหรือองค์กร';
   else if (length(company) > 200) e.company = 'ชื่อบริษัทยาวเกิน 200 ตัวอักษร';
+  else if (UNPRINTABLE.test(company)) e.company = 'ชื่อบริษัทมีอักขระที่ใช้ไม่ได้';
 
   const email = f.email.trim();
   if (!email) e.email = 'กรุณากรอกอีเมล';
@@ -97,7 +106,13 @@ export function validateEnquiry(f: EnquiryFields): Errors {
   if (!(COUNTRIES as readonly string[]).includes(f.country)) e.country = 'กรุณาเลือกประเทศ';
 
   if (f.interests.length === 0) e.interests = 'กรุณาเลือกหัวข้อที่สนใจอย่างน้อยหนึ่งข้อ';
-  else if (f.interests.some((i) => !INTERESTS.includes(i))) e.interests = 'หัวข้อที่เลือกไม่ถูกต้อง';
+  else if (f.interests.some((i) => !INTERESTS.includes(i)) || new Set(f.interests).size !== f.interests.length) e.interests = 'หัวข้อที่เลือกไม่ถูกต้อง';
+
+  // The basket holds catalogue ids, each once. Anything else was not put there by the form,
+  // and would otherwise be a second free-text field with no length limit of its own.
+  if (f.items.some((id) => !(PRODUCT_IDS as readonly string[]).includes(id)) || new Set(f.items).size !== f.items.length) {
+    e.items = 'รายการสินค้าไม่ถูกต้อง';
+  }
 
   if (length(f.message) > MESSAGE_MAX) e.message = `ข้อความยาวเกิน ${MESSAGE_MAX} ตัวอักษร`;
 
