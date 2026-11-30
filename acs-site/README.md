@@ -45,6 +45,7 @@ testing a stale server from an earlier run.
 | L0 | Launch skeleton: every launch condition (PRD G1–G3) has its switch, boundary or plan, all still off. Price and stock wording modes, an image manifest, the enquiry backend contract with two gates, the plan for the 81 dead addresses, and a launch-readiness table on the status page | 231/231 | 42/42 | BLOCKED 0 |
 | L1 | Vertical slice: one enquiry travels browser → HTTP → server-side handler → store → receipt, in a preview build with a throwaway file store. The shipped build still refuses. Found and fixed by looking: a success shown in the error colour, and a form that could be sent twice | 264/264 | 42/42 + slice 12/12 | BLOCKED 0 |
 | L2 | The build report moved out of the published folder; a check proves no internal file is served. `REVIEW.md` added for the external reviewer. The lab performance check failed on a newer Chromium and was changed to report the browser's own load events separately (Q-05 in `QA.md`; needs review) | 264/264 | 43/43 + slice 12/12 | BLOCKED 0 |
+| L3 | Host chosen by the Owner (Vercel, D-14), nothing deployed. `vercel.json` is written from the same rules as the site; the preview server sends the same headers, so every end-to-end check runs under the production content security policy (E40, E41; E41 seen to fail, 40/45, with the policy set to refuse the stylesheet). A read-only check for the deployed address (H01–H10), run so far only against the preview server | 275/275 | 45/45 + slice 12/12 + host 10/10 | BLOCKED 0 |
 | M3 (author's part) | QA harness, acceptance matrix T1–T18, offline clean-checkout run, lab Core Web Vitals; two defects found and fixed | 127/127 | 39/39 | BLOCKED 0 |
 
 `npm run verify` on the live-config variant: 13/13 at M1, 23/23 at M2a (17 URLs in its sitemap),
@@ -156,6 +157,28 @@ reach ACS, and the receipt says it again.
 What a production version still needs, none of which is decided or built: a real store,
 a way to tell sales, a host for the handler, and a rate limit that survives more than one
 process.
+
+## The host: Vercel (chosen, not deployed)
+
+The Owner chose Vercel on 30 Nov 2026 (D-14, `../acs-seo/11_OWNER_DECISIONS_2026-11-30.md`).
+**Nothing has been deployed.** Choosing a host is not approval to publish; that is a
+separate, explicit step.
+
+| What | Where | How it is kept honest |
+|---|---|---|
+| The host's instructions: build command, output folder, trailing slash, redirects, headers | `vercel.json`, written by `npm run build` from `src/build/host.ts` | A unit test compares the committed file with what the rules generate, byte for byte |
+| Redirects | The active list only (`src/build/redirects.ts`); a proposed row is not in the file | Unit test; E36 on the preview server |
+| Headers: a content security policy that allows the site's own stylesheet and script and nothing else, no framing, no sniffing, and `X-Robots-Tag: noindex` while the system is not live | `securityHeaders()` | The preview server sends the same headers, so every end-to-end check runs under them. E40 compares what it sends with `vercel.json`; E41 fails if the browser refused anything under the policy |
+| A check for the deployed address | `node tests/host/check.mjs <origin>` (H01–H10). It only sends GET requests | `npm run host` runs it against the preview server. **It has never been run against Vercel** |
+
+In the Vercel project the Root Directory must be `acs-site`. No environment variable is
+needed for this build: it is the demo build, it names no enquiry endpoint and it deploys
+no function.
+
+What only a real deployment can show, and so is unknown today: whether Vercel answers
+`/x/index.html` with 200 (a second address for every page, H03), whether it applies the
+listed redirects before its own trailing-slash redirect (H05), and whether a preview is
+put behind Vercel's own sign-in (H00).
 
 ## Evidence: how a figure gets shown
 
@@ -283,6 +306,13 @@ raised on that page has a `CLEARED` evidence record in
 
 ## Review
 
-**This milestone has not been reviewed by anyone but its author.** Until another reviewer
-checks it against the exact commit SHA, it counts as NOT RECEIVED, whatever the test
-counts say.
+**Reviewed once, and not accepted.** On 30 Nov 2026 a separate agent that had not seen
+the code reviewed commit `9a00523` (`reviews/2026-11-30-on-9a00523.md`). Every automated
+count reproduced and all seven evidence quotes matched the manufacturers' pages. It
+still refused the commit: the published `app.js` carried internal records, two defects
+were visible on screen with every check green, and three numbers in the reports were
+wrong. What was done about each finding is in `reviews/RESPONSE.md`.
+
+Everything committed after `9a00523` has been seen by its author only and counts as
+**NOT RECEIVED** until it is reviewed on its own commit. The reviewer is not a person and
+runs the same kind of model as the builder; it does not replace the Owner's UAT.

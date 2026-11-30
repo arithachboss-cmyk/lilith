@@ -1,8 +1,8 @@
 {
-  "ranAt": "2026-11-26T17:05:59.942Z",
-  "base": "http://127.0.0.1:43507",
+  "ranAt": "2026-11-30T14:50:20.490Z",
+  "base": "http://127.0.0.1:41355",
   "routes": 26,
-  "passed": 43,
+  "passed": 45,
   "failed": 0,
   "checks": [
     {
@@ -260,6 +260,18 @@
     {
       "id": "E27-1280",
       "name": "standalone controls are at least 44px tall at 1280px",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "E40",
+      "name": "the server sends the 6 headers in vercel.json on pages, assets and the 404",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "E41",
+      "name": "no page in this run was refused anything by the content security policy",
       "pass": true,
       "detail": ""
     }

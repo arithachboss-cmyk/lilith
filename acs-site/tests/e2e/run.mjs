@@ -35,10 +35,22 @@ const check = (id, name, pass, detail = '') => {
 let server;
 let browser;
 const axeResults = [];
+const cspRefusals = [];
 try {
   server = await startServer(root);
   BASE = server.base;
   browser = await chromium.launch();
+
+  // Every page any check opens is watched for a refusal by the content security
+  // policy the server sends, which is the one in vercel.json.
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const ctx = await newContext(options);
+    ctx.on('console', (message) => {
+      if (/Content Security Policy/i.test(message.text())) cspRefusals.push(`${message.page()?.url() ?? '?'}: ${message.text().slice(0, 160)}`);
+    });
+    return ctx;
+  };
 
   /* ---------- routes: reachable, one h1, demo badge, closed to crawlers ---------- */
   {
@@ -376,7 +388,9 @@ try {
       const name = route === '/' ? 'home' : route.replace(/^\/|\/$/g, '').replace(/\//g, '-');
       await page.screenshot({ path: join(screens, `${name}-${width}.png`), fullPage: true });
 
-      await page.addScriptTag({ content: axeSource });
+      // Evaluated by the test driver, not added as a script tag: the content security
+      // policy refuses inline scripts, and the tests must not ask it to make an exception.
+      await page.evaluate(axeSource);
       const result = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } }));
       const serious = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
       axeResults.push({ route, width, violations: result.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help, targets: v.nodes.slice(0, 5).map((n) => n.target.join(' ')) })) });
@@ -392,6 +406,23 @@ try {
     check(`E26-${width}`, `no serious or critical accessibility violation at ${width}px (${SAMPLE.length} page types)`, violations.length === 0, violations.join(' | '));
     check(`E27-${width}`, `standalone controls are at least 44px tall at ${width}px`, small.length === 0, [...new Set(small)].join(' | '));
     await ctx.close();
+  }
+
+  /* ---------- the host's headers ---------- */
+  {
+    // vercel.json is what the production host is given. The preview server must send
+    // the same headers, or every check above ran under a policy production will not have.
+    const hostConfig = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
+    const expected = hostConfig.headers.flatMap((rule) => rule.headers);
+    const wrongHeaders = [];
+    for (const path of ['/', '/products/1950g/', '/assets/site.css', '/assets/app.js', '/robots.txt', '/no-such-page/']) {
+      const r = await fetch(BASE + path);
+      for (const { key, value } of expected) {
+        if (r.headers.get(key) !== value) wrongHeaders.push(`${path} ${key}=${r.headers.get(key)}`);
+      }
+    }
+    check('E40', `the server sends the ${expected.length} headers in vercel.json on pages, assets and the 404`, expected.length >= 5 && wrongHeaders.length === 0, wrongHeaders.join(' | '));
+    check('E41', 'no page in this run was refused anything by the content security policy', cspRefusals.length === 0, [...new Set(cspRefusals)].slice(0, 5).join(' | '));
   }
 } catch (error) {
   check('E00', 'e2e run completed', false, error?.stack ?? String(error));

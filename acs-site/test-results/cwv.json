@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-26T17:07:33.292Z",
+  "ranAt": "2026-11-30T14:50:31.318Z",
   "kind": "lab measurement on a local preview server — not field data",
   "browser": "Chromium 158.0.8127.36",
   "profile": {
@@ -29,7 +29,7 @@
   "pages": [
     {
       "route": "/",
-      "lcpMs": 584,
+      "lcpMs": 608,
       "cls": 0,
       "interaction": "none",
       "slowestInteractionMs": null,
@@ -39,13 +39,13 @@
           "pointerenter",
           "mouseover"
         ],
-        "slowestMs": 400
+        "slowestMs": 432
       },
       "pass": true
     },
     {
       "route": "/products/",
-      "lcpMs": 632,
+      "lcpMs": 620,
       "cls": 0,
       "interaction": "filter tap + search input",
       "slowestInteractionMs": 32,
@@ -61,23 +61,7 @@
     },
     {
       "route": "/products/te200/",
-      "lcpMs": 640,
-      "cls": 0,
-      "interaction": "add to basket tap",
-      "slowestInteractionMs": 40,
-      "loadEvents": {
-        "names": [
-          "pointerover",
-          "pointerenter",
-          "mouseover"
-        ],
-        "slowestMs": 456
-      },
-      "pass": true
-    },
-    {
-      "route": "/products/1950g/",
-      "lcpMs": 644,
+      "lcpMs": 600,
       "cls": 0,
       "interaction": "add to basket tap",
       "slowestInteractionMs": 32,
@@ -87,13 +71,29 @@
           "pointerenter",
           "mouseover"
         ],
-        "slowestMs": 456
+        "slowestMs": 416
+      },
+      "pass": true
+    },
+    {
+      "route": "/products/1950g/",
+      "lcpMs": 608,
+      "cls": 0,
+      "interaction": "add to basket tap",
+      "slowestInteractionMs": 32,
+      "loadEvents": {
+        "names": [
+          "pointerover",
+          "pointerenter",
+          "mouseover"
+        ],
+        "slowestMs": 432
       },
       "pass": true
     },
     {
       "route": "/enquiry/",
-      "lcpMs": 600,
+      "lcpMs": 556,
       "cls": 0,
       "interaction": "next step tap (shows validation errors)",
       "slowestInteractionMs": 32,
@@ -103,7 +103,7 @@
           "pointerenter",
           "mouseover"
         ],
-        "slowestMs": 416
+        "slowestMs": 376
       },
       "pass": true
     }

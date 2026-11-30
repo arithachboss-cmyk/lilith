@@ -7,6 +7,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } fro
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderSite } from '../src/build/site';
+import { vercelConfigText } from '../src/build/host';
 import { isIndexable, statusConfig } from '../src/config/status';
 import { evidenceGaps, evidenceLog, evidenceProblems, evidenceRecords } from '../src/data/evidence';
 import { draftBlockers } from '../src/rules/evidence';
@@ -93,6 +94,9 @@ const report = {
 // and plans. It is written beside the test evidence and never into the published folder.
 mkdirSync(join(root, 'test-results'), { recursive: true });
 writeFileSync(join(root, 'test-results', slice ? 'build-report.slice.json' : 'build-report.json'), JSON.stringify(report, null, 2) + '\n');
+// The host's instructions are written beside the source, not into dist/: Vercel reads
+// vercel.json from the project root. The slice is a test build and has none.
+if (!slice) writeFileSync(join(root, 'vercel.json'), vercelConfigText());
 
 console.log(
   `built ${site.pages.length} pages · system=${statusConfig.system} · indexable=${report.indexableRoutes.length} · figures shown=${site.shownFigures.length} · held back=${site.omittedFigures.length}`,

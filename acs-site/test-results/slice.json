@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-26T17:07:45.607Z",
+  "ranAt": "2026-11-30T14:50:34.228Z",
   "about": "the enquiry slice: browser to handler to a throwaway file store, and back",
   "storeRemoved": true,
   "passed": 12,
@@ -22,13 +22,13 @@
       "id": "S03",
       "name": "a filled form is posted once, stored once, and the receipt shown is the one stored",
       "pass": true,
-      "detail": "success · 1 posts · 1 rows · ENQ-20261126-D261BB8A"
+      "detail": "success · 1 posts · 1 rows · ENQ-20261130-FC92A43C"
     },
     {
       "id": "S04",
       "name": "the receipt says it is a test and that the enquiry has not reached ACS",
       "pass": true,
-      "detail": "บันทึกคำขอในระบบทดสอบแล้ว เลขอ้างอิง ENQ-20261126-D261BB8A — คำขอนี้ยังไม่ถึงทีมขาย ACS"
+      "detail": "บันทึกคำขอในระบบทดสอบแล้ว เลขอ้างอิง ENQ-20261130-FC92A43C — คำขอนี้ยังไม่ถึงทีมขาย ACS"
     },
     {
       "id": "S12",
@@ -40,7 +40,7 @@
       "id": "S05",
       "name": "what is stored is what was typed, with the consent as given and the wording version",
       "pass": true,
-      "detail": "{\"service\":true,\"marketing\":false,\"wordingVersion\":\"c-85967ee8\",\"givenAt\":\"2026-11-26T17:07:44.580Z\"}"
+      "detail": "{\"service\":true,\"marketing\":false,\"wordingVersion\":\"c-85967ee8\",\"givenAt\":\"2026-11-30T14:50:33.280Z\"}"
     },
     {
       "id": "S06",

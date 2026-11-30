@@ -112,7 +112,8 @@ try {
   check('S09', 'when the store refuses (503) the form reports a failure', (await page.locator('#enquiry-result').getAttribute('data-outcome')) === 'failed');
   await page.unroute('**/api/enquiries');
 
-  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  // Evaluated by the test driver: the content security policy refuses an inline script tag.
+  await page.evaluate(readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'));
   const axe = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id));
   const focused = await page.evaluate(() => document.activeElement?.id);
   check('S10', 'the result is announced, takes focus, and the page has no serious accessibility violation', axe.length === 0 && focused === 'enquiry-result' && (await page.locator('#enquiry-result').getAttribute('role')) === 'alert', `${axe.join(',')} focus=${focused}`);

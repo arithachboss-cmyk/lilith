@@ -128,7 +128,14 @@ rows.push({
 });
 
 const slice = load<{ passed: number; failed: number; checks: unknown[]; storeRemoved: boolean }>('slice.json');
+const host = load<{ base: string; kind: string; passed: number; failed: number; checks: unknown[] }>('host-check.json');
+const hostIsLocal = host ? /127\.0\.0\.1|localhost/.test(host.base) : true;
 const extra = {
+  // A pass against the preview server proves the checker and the preview server. Only a
+  // run against a deployed address says anything about the production host.
+  hostCheck: host
+    ? { status: host.failed === 0 ? (hostIsLocal ? 'PASS (preview server only; never run against the production host)' : 'PASS (deployed address)') : 'FAIL', detail: `${host.passed}/${host.checks.length} checks against ${host.base}` }
+    : { status: 'NOT RUN', detail: 'host-check.json missing' },
   enquirySlice: slice
     ? { status: slice.failed === 0 && slice.storeRemoved ? 'PASS (test store only)' : 'FAIL', detail: `${slice.passed}/${slice.checks.length} checks: browser to handler to a throwaway file store; nothing reaches ACS` }
     : { status: 'NOT RUN', detail: 'slice.json missing' },
@@ -158,6 +165,7 @@ writeFileSync(join(out, 'summary.json'), JSON.stringify({
 for (const r of rows) console.log(`${r.status.padEnd(10)} ${r.id.padEnd(4)} ${r.proves}\n           ${r.detail}`);
 console.log(`\nCore Web Vitals: ${extra.coreWebVitals.status} — ${extra.coreWebVitals.detail}`);
 console.log(`Enquiry slice: ${extra.enquirySlice.status} — ${extra.enquirySlice.detail}`);
+console.log(`Host check: ${extra.hostCheck.status} — ${extra.hostCheck.detail}`);
 console.log(`\nPASS ${count('PASS')} · FAIL ${count('FAIL')} · NOT RUN ${count('NOT RUN')} · HUMAN STEP ${count('HUMAN STEP')}`);
 console.log(`M3 gate: ${gate.open ? 'OPEN' : 'CLOSED'} — ${gate.why}`);
 process.exit(count('FAIL') || extra.enquirySlice.status === 'FAIL' ? 1 : 0);

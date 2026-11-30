@@ -1,0 +1,70 @@
+{
+  "ranAt": "2026-11-30T14:50:34.886Z",
+  "base": "http://127.0.0.1:38171",
+  "kind": "local preview server — says nothing about the production host",
+  "stopped": "",
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "H01",
+      "name": "all 26 pages answer 200 as HTML",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "H02",
+      "name": "a page asked for without its slash is sent to the address with it, in one hop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "H03",
+      "name": "no page answers 200 at a second address (index.html or .html)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "H04",
+      "name": "an unknown address answers 404 with the site's own page",
+      "pass": true,
+      "detail": "status 404"
+    },
+    {
+      "id": "H05",
+      "name": "the 4 listed redirects answer 301 to their target in one hop",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "H06",
+      "name": "the 6 headers in vercel.json are on pages, assets and the 404",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "H07",
+      "name": "a build that is not live is closed to crawlers: robots.txt, no sitemap, noindex on the page",
+      "pass": true,
+      "detail": "sitemap 404"
+    },
+    {
+      "id": "H08",
+      "name": "the page says the system is \"demo\"",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "H09",
+      "name": "no source, report, configuration or secret file is served",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "H10",
+      "name": "there is no enquiry endpoint on this build",
+      "pass": true,
+      "detail": "status 404"
+    }
+  ]
+}

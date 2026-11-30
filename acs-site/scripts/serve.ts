@@ -9,6 +9,7 @@ import { createServer, type IncomingMessage } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveAddress } from '../src/build/address';
+import { securityHeaders } from '../src/build/host';
 import { REDIRECTS } from '../src/build/redirects';
 import { handleEnquiry, MAX_BODY_BYTES, RateLimiter } from '../src/server/enquiry-handler';
 import { FileEnquiryStore } from '../src/server/file-store';
@@ -64,6 +65,8 @@ const readBody = (req: IncomingMessage): Promise<string> => new Promise((done) =
 
 const server = createServer(async (req, res) => {
   res.setHeader('X-ACS-Preview', '1');
+  // The same headers vercel.json gives the production host, so the tests run under them.
+  for (const [name, value] of Object.entries(securityHeaders())) res.setHeader(name, value);
   if (store && (req.url ?? '').split('?')[0] === '/api/enquiries') {
     const address = server.address();
     const origin = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : port}`;

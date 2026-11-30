@@ -26,6 +26,7 @@ already be installed on the machine; the project does not install them.
 | The company copy | `/about/`, against `../acs-seo/packages/about-acs/draft-v3-evidenced.md` | A test compares the text; read it for sense. |
 | The plan for the old addresses | `src/data/redirect-plan.json` | 30 proposed targets and 50 addresses left as 404 were chosen without traffic or backlink data. |
 | The change to the performance check (Q-05 in `QA.md`) | `tests/e2e/cwv.mjs` | The check failed on a newer Chromium and the author changed what it counts. Decide whether hover events the browser dispatches during load should be judged. |
+| The host's instructions | `vercel.json`, `src/build/host.ts` | Nothing has been deployed, so no test has seen Vercel apply them. Read the file as Vercel would: is anything missing, or wrong for a static site? |
 | The two notes from ACS | `src/data/product-notes.json` | They rest on the Owner's statement alone. Check the wording claims no stock and no price. |
 
 ## 3. Try to break it
@@ -38,11 +39,14 @@ already be installed on the machine; the project does not install them.
 - Add a figure to a note or an override and see whether the build stops you.
 - Remove the `[hidden]` rule from `src/styles/site.css` and confirm E33–E35 fail.
 - Look in `dist/` for anything that should not be published.
+- Loosen or break the content security policy in `src/build/host.ts` and confirm the
+  unit test on `vercel.json`, E40 or E41 stops you.
 
 ## 4. What is known to be missing
 
 Do not report these as findings; they are stated in `README.md` and `QA.md`:
-no production enquiry backend, no prices, no stock, no product images, no deployment,
+no production enquiry backend, no prices, no stock, no product images, no deployment
+(Vercel is chosen; `tests/host/check.mjs` has only ever run against the preview server),
 no field performance data, no check in any browser but Chromium, no screen-reader pass.
 
 ## 5. What to send back
