@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-11-26T17:23:14.445Z",
-  "commit": "1bcf84ab0c600f1862c589d90da6311b503ff4cc",
+  "ranAt": "2026-11-30T15:23:03.393Z",
+  "commit": "f5f8d402a62607f983ca7fb833b4d7df3ee39eb0",
   "uncommittedChanges": 0,
   "isolation": "Linux network namespace (unshare -n), loopback only",
   "networkBlocked": true,
@@ -58,13 +58,13 @@
     {
       "name": "npm run e2e (network off)",
       "pass": true,
-      "seconds": 438,
+      "seconds": 435,
       "tail": ""
     },
     {
       "name": "npm run slice (network off)",
       "pass": true,
-      "seconds": 4,
+      "seconds": 3,
       "tail": ""
     }
   ]

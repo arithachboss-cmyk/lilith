@@ -1,6 +1,6 @@
 # QA report — ACS website rebuild (M3, author's part)
 
-**Commit tested:** `1bcf84a` (L2: nothing internal published; earlier runs were on `1c6841c`, `74d1468`, `f335044`, `45a10e3`, `9c4a07b`, `ab622dc`, `beb6d36`, `611d068`, `124476f` and `b1fd395`) · **Date:** 2026-11-26 · **System status:** demo
+**Commit tested:** `f5f8d40` (R1: answer to the first independent review; earlier runs were on `1c6841c`, `74d1468`, `f335044`, `45a10e3`, `9c4a07b`, `ab622dc`, `beb6d36`, `611d068`, `124476f`, `b1fd395` and `1bcf84a`) · **Date:** 2026-11-30 · **System status:** demo
 
 **M3 gate: CLOSED.** The automated tests are green, but M3 closes only when all three of
 these have happened, and none has:
@@ -24,7 +24,7 @@ evidence file is missing is reported NOT RUN, never assumed.
 | # | What it proves | Result | Evidence in `test-results/` |
 |---|---|---|---|
 | T1 | Every rule and parser behaves, including on Thai input | PASS · 370/370 unit tests | `unit.json` |
-| T2 | A clean checkout builds and tests with no network access | **NOT RUN** · ran on 1bcf84a; 30 code file(s) changed since — run tests/qa/offline.mjs again on a committed tree | `offline.json` |
+| T2 | A clean checkout builds and tests with no network access | PASS · commit f5f8d40 · 10/10 steps · network blocked | `offline.json` |
 | T3 | 14 product routes return 200 with distinct headings | PASS · 3/3 checks (E01, E02, E31) | `e2e.json` |
 | T4 | Self-referencing canonical on every indexable page; no page answers at two addresses | PASS · 7/7 checks · 3/3 checks (E28, E29, E36) | `canonical.json, links.json` |
 | T5 | Product text is present with JavaScript disabled | PASS · 4/4 checks (E07, E08, E33, E37) | `norender.json` |
@@ -42,7 +42,7 @@ evidence file is missing is reported NOT RUN, never assumed.
 | T17 | Product structured data validates and carries no price or availability | PASS · 8/8 checks · 1/1 checks (E32) | `schema.json` |
 | T18 | Screenshots of every page type at 360 and 1280 px, reviewed by eye | **HUMAN STEP** · 24 screenshots captured. Looked at by the author only; a second pair of eyes has not seen them. | `screens/*.png` |
 
-**PASS 16 · FAIL 0 · NOT RUN 1 · HUMAN STEP 1.**
+**PASS 17 · FAIL 0 · NOT RUN 0 · HUMAN STEP 1.**
 
 | Beyond the PRD matrix | Result |
 |---|---|
@@ -164,7 +164,7 @@ checks that the snapshot is untouched and that an override can only say less.
 
 ## For the reviewer
 
-Review commit `1bcf84a` (code) — the commit after it adds only this report and evidence.
+Review commit `f5f8d40` (code) — the commit after it adds only this report and evidence.
 `REVIEW.md` lists what to run, what to check by hand and what to try to break.
 
 ```sh
